@@ -74,7 +74,7 @@ const movie=$('movie'),cover=$('start'),opening=$('opening'),status=$('status');
   size(); addEventListener('resize', size);
   const bokeh = Array.from({ length: 34 }, () => ({ x: R(), y: R(), r: 8 + R() * 38, s: .02 + R() * .05, h: R() < .6 ? 38 : 340, a: .05 + R() * .16, p: R() * 6 }));
   const dots = Array.from({ length: 1050 }, () => ({ t: R() * Math.PI * 2, k: Math.sqrt(R()), x: R() * innerWidth, y: R() * innerHeight, vx: 0, vy: 0, z: .6 + R() * .8, tw: R() * 6 }));
-  let heartAmt = 0, heartTarget = 0, bokehAmt = 1;
+  let heartAmt = 0, heartTarget = 0, bokehAmt = 1, heartStart = 0;
   const sparks = [];
   const hx = t => 16 * Math.sin(t) ** 3;
   const hy = t => -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
@@ -96,18 +96,40 @@ const movie=$('movie'),cover=$('start'),opening=$('opening'),status=$('status');
     }
     heartAmt += (heartTarget - heartAmt) * .02 * dt;
     if (heartAmt > .005) {
-      const sc = Math.min(W, H * .8) / 40, cx = W / 2, cy = H * .36, beat = 1 + (reduce?0:Math.max(0, Math.sin(now / 260)) ** 8 * .09);
-      ctx.save();ctx.globalAlpha=heartAmt;ctx.beginPath();for(let i=0;i<=180;i++){const t=i*Math.PI*2/180,x=cx+hx(t)*sc*beat,y=cy+hy(t)*sc*beat;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.closePath();const fill=ctx.createLinearGradient(cx,cy-13*sc,cx,cy+18*sc);fill.addColorStop(0,'#ffb4d34a');fill.addColorStop(.5,'#ff3e8b38');fill.addColorStop(1,'#e91a6445');ctx.fillStyle=fill;ctx.fill();ctx.shadowColor='#ff539d';ctx.shadowBlur=25;ctx.lineWidth=3;ctx.strokeStyle='#ff9ac6';ctx.stroke();ctx.shadowBlur=5;ctx.lineWidth=.8;ctx.strokeStyle='#fff0f8';ctx.stroke();ctx.restore();
-      for(let j=0;j<20;j++){const t=j*2.39996+now/3600,r=1.09+.13*Math.sin(j+now/1500),x=cx+hx(t)*sc*r,y=cy+hy(t)*sc*r,a=heartAmt*(.25+.75*Math.sin(j+now/700)**2);ctx.strokeStyle=`rgba(255,215,238,${a})`;ctx.lineWidth=1;const l=2+2*a;ctx.beginPath();ctx.moveTo(x-l,y);ctx.lineTo(x+l,y);ctx.moveTo(x,y-l);ctx.lineTo(x,y+l);ctx.stroke();}
-      for (const d of dots) {
-        if (heartTarget) { const tx = cx + hx(d.t) * d.k * sc * beat, ty = cy + hy(d.t) * d.k * sc * beat; d.vx += (tx - d.x) * .004 * dt; d.vy += (ty - d.y) * .004 * dt; }
-        d.vx *= .92; d.vy *= .92; d.x += d.vx * dt; d.y += d.vy * dt;
-        const a = heartAmt * (.45 + .55 * Math.sin(now / 400 + d.tw) ** 2) * (d.k < .85 ? .55 : 1);
-        ctx.fillStyle = `hsla(${345 + d.k * 25},100%,${62 + d.k * 18}%,${a})`;
-        ctx.beginPath(); ctx.arc(d.x, d.y, 1.3 * d.z, 0, 7); ctx.fill();
+      const elapsed=reduce?4000:Math.max(0,now-heartStart), p=Math.min(1,elapsed/2400), ease=1-(1-p)**3;
+      const phase=(elapsed%1450)/1450;
+      const beat=1+(reduce?0:.075*Math.exp(-(((phase-.12)/.065)**2))+.043*Math.exp(-(((phase-.32)/.085)**2)));
+      const sc=Math.min(W*.86,H*.45,560)/32, cx=W/2, cy=H*.34, scale=sc*beat;
+      const a=heartAmt, solid=a*ease*ease*(heartTarget?1:.6);
+      function shape(k){ctx.beginPath();for(let i=0;i<=200;i++){const t=i*Math.PI*2/200,x=cx+hx(t)*scale*k,y=cy+hy(t)*scale*k;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.closePath()}
+      ctx.save();
+      const halo=ctx.createRadialGradient(cx,cy,0,cx,cy,sc*26);
+      halo.addColorStop(0,'rgba(255,66,143,'+(.22*solid)+')');halo.addColorStop(.45,'rgba(221,37,113,'+(.10*solid)+')');halo.addColorStop(1,'transparent');
+      ctx.fillStyle=halo;ctx.fillRect(0,0,W,H);
+      // Expanding heart-shaped echoes, synchronized to the heartbeat.
+      if(heartTarget&&!reduce&&p>.6)for(let j=0;j<3;j++){const q=(phase+j/3)%1;ctx.globalAlpha=solid*(1-q)**2*.36;shape(1.02+q*.38);ctx.strokeStyle='#ff91be';ctx.lineWidth=1.5;ctx.stroke()}
+      ctx.globalAlpha=solid;
+      ctx.globalCompositeOperation='source-over';shape(1);
+      const glass=ctx.createLinearGradient(cx-sc*11,cy-sc*15,cx+sc*10,cy+sc*18);
+      glass.addColorStop(0,'#ffb8d5');glass.addColorStop(.19,'#ea588f');glass.addColorStop(.43,'#a61956');glass.addColorStop(.72,'#61133c');glass.addColorStop(1,'#e34d87');
+      ctx.fillStyle=glass;ctx.fill();
+      ctx.save();ctx.clip();
+      const light=ctx.createRadialGradient(cx-sc*7,cy-sc*8,0,cx-sc*7,cy-sc*8,sc*17);
+      light.addColorStop(0,'#fff5fbcc');light.addColorStop(.25,'#ffc4df70');light.addColorStop(1,'#ff89bc00');ctx.fillStyle=light;ctx.fillRect(cx-sc*20,cy-sc*20,sc*40,sc*40);
+      const shade=ctx.createRadialGradient(cx+sc*5,cy+sc*8,0,cx+sc*5,cy+sc*8,sc*19);shade.addColorStop(0,'#460a4877');shade.addColorStop(1,'#460a4800');ctx.fillStyle=shade;ctx.fillRect(cx-sc*20,cy-sc*20,sc*40,sc*40);
+      // Curved luminous filaments inside the crystal.
+      ctx.globalCompositeOperation='screen';
+      for(let j=0;j<7;j++){ctx.beginPath();ctx.moveTo(cx-sc*18,cy+sc*(j*3-12));ctx.bezierCurveTo(cx-sc*4,cy-sc*(13+j*.4),cx+sc*8,cy+sc*(13-j*2),cx+sc*19,cy-sc*(j*2-4));ctx.strokeStyle='rgba(255,191,224,'+(.035+j*.006)+')';ctx.lineWidth=1.1;ctx.stroke()}
+      const sweep=(reduce?.32:(elapsed/4500)%1)*sc*42-sc*22;const sheen=ctx.createLinearGradient(cx+sweep-sc*4,cy-sc*8,cx+sweep+sc*4,cy+sc*8);sheen.addColorStop(0,'#ffffff00');sheen.addColorStop(.5,'#ffffff40');sheen.addColorStop(1,'#ffffff00');ctx.fillStyle=sheen;ctx.fillRect(cx-sc*20,cy-sc*20,sc*40,sc*40);ctx.restore();
+      ctx.globalCompositeOperation='lighter';shape(1);ctx.shadowColor='#ff3e91';ctx.shadowBlur=22;ctx.strokeStyle='#ff7eb8';ctx.lineWidth=2.8;ctx.stroke();ctx.shadowBlur=5;ctx.strokeStyle='#ffe1ef';ctx.lineWidth=.9;ctx.stroke();
+      ctx.shadowBlur=0;ctx.restore();
+      for(const d of dots){
+        if(heartTarget){const angle=d.t+(1-ease)*2.8,ring=(1-ease)*sc*12,tx=cx+hx(angle)*d.k*scale+Math.cos(angle)*ring,ty=cy+hy(angle)*d.k*scale+Math.sin(angle)*ring;if(reduce){d.x=tx;d.y=ty}else{d.vx+=(tx-d.x)*.006*dt;d.vy+=(ty-d.y)*.006*dt}}
+        if(!reduce){d.vx*=.91;d.vy*=.91;d.x+=d.vx*dt;d.y+=d.vy*dt}
+        const tw=reduce?.7:.45+.55*Math.sin(now/530+d.tw)**2;
+        ctx.fillStyle='hsla('+ (335+d.k*28)+',100%,'+(68+d.k*20)+'%,'+(a*tw*(d.k>.88?.85:.30))+')';ctx.beginPath();ctx.arc(d.x,d.y,(d.k>.88?1.6:.85)*d.z,0,Math.PI*2);ctx.fill();
       }
-      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, sc * 18); g.addColorStop(0, `rgba(255,77,121,${.3 * heartAmt})`); g.addColorStop(1, 'transparent');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      if(heartTarget)for(let j=0;j<32;j++){const t=j*2.399963+(reduce?0:elapsed/5200),r=1.07+.18*Math.sin(j+(reduce?0:elapsed/1900)),x=cx+hx(t)*scale*r,y=cy+hy(t)*scale*r,tw=reduce?.65:.12+.88*Math.sin(j+elapsed/680)**6,l=2+3.8*tw;ctx.save();ctx.globalAlpha=solid*tw;ctx.fillStyle=j%4===0?'#ffe6b7':'#fff2f9';ctx.beginPath();ctx.moveTo(x,y-l);ctx.quadraticCurveTo(x+.7,y-.7,x+l,y);ctx.quadraticCurveTo(x+.7,y+.7,x,y+l);ctx.quadraticCurveTo(x-.7,y+.7,x-l,y);ctx.quadraticCurveTo(x-.7,y-.7,x,y-l);ctx.fill();ctx.restore()}
     }
     for (let i = sparks.length - 1; i >= 0; i--) {
       const s = sparks[i]; s.vy += .04 * dt; s.vx *= .985; s.vy *= .985; s.x += s.vx * dt; s.y += s.vy * dt; s.l -= .011 * dt;
@@ -122,7 +144,7 @@ const movie=$('movie'),cover=$('start'),opening=$('opening'),status=$('status');
 
 bokehAmt=0;
 let revealTimer,celebrateTimer,fw,proposalActive=false;
-function endFilm(){if(proposalActive)return;proposalActive=true;movie.pause();if(document.fullscreenElement===opening)document.exitFullscreen().catch(()=>{});document.body.classList.add('proposal');$('fx').hidden=false;$('returnFilm').hidden=false;heartTarget=1;bokehAmt=.85;revealTimer=setTimeout(()=>{if(proposalActive){$('ask').classList.add('on');$('yes').focus({preventScroll:true})}},reduce?0:1800);}
+function endFilm(){if(proposalActive)return;proposalActive=true;movie.pause();if(document.fullscreenElement===opening)document.exitFullscreen().catch(()=>{});document.body.classList.add('proposal');$('fx').hidden=false;$('returnFilm').hidden=false;heartStart=performance.now();heartTarget=1;bokehAmt=.85;revealTimer=setTimeout(()=>{if(proposalActive){$('ask').classList.add('on');$('yes').focus({preventScroll:true})}},reduce?0:2400);}
 function unavailable(){if(!cover.hidden)return;$('fallback').hidden=false;$('filmActions').hidden=false;}
 $('play').addEventListener('click',()=>{cover.hidden=true;$('film').hidden=false;$('filmActions').hidden=false;movie.controls=false;movie.muted=true;movie.defaultMuted=true;movie.volume=0;customMusic=false;song.currentTime=0;song.volume=.85;const musicStart=song.play();musicStart.then(()=>{customMusic=true;if(!cover.hidden)song.pause()}).catch(()=>{customMusic=false;status.hidden=false;status.textContent='Chạm để bật nhạc My Love';$('musicRetry').hidden=false});const playing=movie.play();if(opening.requestFullscreen){try{opening.requestFullscreen().catch(()=>{})}catch(e){}}playing.catch(()=>{movie.controls=true;unavailable()})});
 movie.addEventListener('volumechange',()=>{if(!movie.muted)movie.muted=true});movie.addEventListener('ended',endFilm);movie.addEventListener('error',unavailable);movie.querySelector('source').addEventListener('error',unavailable);$('skip').addEventListener('click',endFilm);
