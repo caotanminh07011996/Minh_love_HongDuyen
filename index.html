@@ -38,10 +38,10 @@ html,body{width:100%;height:100%;overflow:hidden}main{width:100%;height:100%;max
 </style></head>
 <body><main><header><strong>M &amp; D.</strong><span>Un petit film pour toi</span></header>
 <section id="opening"><div class="film" id="film" hidden><video id="movie" playsinline preload="metadata" poster="assets/poster.jpg" aria-label="Câu chuyện Minh và Hồng Duyên"><source src="assets/first-date.mp4" type="video/mp4">Trình duyệt của bạn không hỗ trợ phát video.</video></div><div id="start"><div><p class="eyebrow">Dành riêng cho Hồng Duyên · 18.12.2026</p><h1>Trái tim<br>không cần<br>lập trình</h1><button class="play" id="play" aria-label="Bắt đầu"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg></button><p class="hint">Bật âm lượng và chạm để bắt đầu</p></div></div><div class="under" id="filmActions" hidden><button class="secondary" id="skip">Tiếp tục →</button></div><p id="fallback" hidden class="caption">Không thể tải video. <a style="color:inherit" href="legacy.html">Xem phiên bản trước</a>.</p><p class="caption" id="status" role="status" hidden></p></section>
-<footer><span>Made with care · M &amp; D</span><span>Pour toi.</span></footer></main><canvas id="fx" hidden></canvas><section id="ask">
+<footer><span>Made with care · M &amp; D</span><span>Pour toi.</span></footer></main><audio id="loveSong" preload="none" src="assets/my-love.mp3"></audio><canvas id="fx" hidden></canvas><section id="ask">
   <p class="name">Hồng Duyên,<br>em làm người yêu anh nhé?</p>
   <p class="fr">Veux-tu sortir avec moi ?</p>
-  <div class="row"><button class="btn yes" id="yes">Đồng ý</button><button class="btn no" id="no">Không</button></div>
+  <div class="row"><button class="btn yes" id="yes">Dạ ❤️</button><button class="btn no" id="no">Không</button></div>
   <p class="tease" id="tease" aria-live="polite"></p>
 </section>
 
@@ -65,6 +65,7 @@ html,body{width:100%;height:100%;overflow:hidden}main{width:100%;height:100%;max
 <script>
 'use strict';
 const $=id=>document.getElementById(id),R=Math.random,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const song=$('loveSong');let customMusic=false;
 const movie=$('movie'),cover=$('start'),opening=$('opening'),status=$('status');
   /* ===== Hiệu ứng canvas: bokeh, trái tim ánh sáng, pháo hoa ===== */
   const cv = $('fx'), ctx = cv.getContext('2d');
@@ -119,11 +120,16 @@ const movie=$('movie'),cover=$('start'),opening=$('opening'),status=$('status');
 
 bokehAmt=0;
 let revealTimer,celebrateTimer,fw,proposalActive=false;
-function endFilm(){if(proposalActive)return;proposalActive=true;movie.pause();if(document.fullscreenElement===opening)document.exitFullscreen().catch(()=>{});document.body.classList.add('proposal');$('fx').hidden=false;$('returnFilm').hidden=false;heartTarget=1;bokehAmt=.5;revealTimer=setTimeout(()=>{if(proposalActive){$('ask').classList.add('on');$('yes').focus({preventScroll:true})}},reduce?0:1800);}
+function endFilm(){if(proposalActive)return;proposalActive=true;movie.pause();if(customMusic)song.pause();if(document.fullscreenElement===opening)document.exitFullscreen().catch(()=>{});document.body.classList.add('proposal');$('fx').hidden=false;$('returnFilm').hidden=false;heartTarget=1;bokehAmt=.5;revealTimer=setTimeout(()=>{if(proposalActive){$('ask').classList.add('on');$('yes').focus({preventScroll:true})}},reduce?0:1800);}
 function unavailable(){if(!cover.hidden)return;$('fallback').hidden=false;$('filmActions').hidden=false;}
-$('play').addEventListener('click',()=>{cover.hidden=true;$('film').hidden=false;$('filmActions').hidden=false;movie.controls=false;movie.muted=false;const playing=movie.play();if(opening.requestFullscreen){try{opening.requestFullscreen().catch(()=>{})}catch(e){}}playing.catch(()=>{movie.controls=true;unavailable()})});
-movie.addEventListener('ended',endFilm);movie.addEventListener('error',unavailable);movie.querySelector('source').addEventListener('error',unavailable);$('skip').addEventListener('click',endFilm);
-$('no').addEventListener('click',()=>{$('tease').textContent='Anh hiểu. Cảm ơn em đã thành thật. Anh tôn trọng quyết định của em.';});
-$('yes').addEventListener('click',()=>{$('ask').classList.remove('on');for(const d of dots){const a=R()*7,v=4+R()*9;d.vx=Math.cos(a)*v;d.vy=Math.sin(a)*v}heartTarget=0;bokehAmt=1;if(!reduce){firework(W/2,H*.36);let n=0;fw=setInterval(()=>{firework(W*(.15+R()*.7),H*(.12+R()*.35));if(++n>20)clearInterval(fw)},650)}const d=new Date();$('day').textContent='Ngày chúng mình bắt đầu: '+d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();celebrateTimer=setTimeout(()=>{if(proposalActive)$('end').classList.add('on')},reduce?0:1200)});
-$('returnFilm').addEventListener('click',()=>{proposalActive=false;clearTimeout(revealTimer);clearTimeout(celebrateTimer);clearInterval(fw);sparks.length=0;heartTarget=0;heartAmt=0;bokehAmt=0;$('ask').classList.remove('on');$('end').classList.remove('on');$('tease').textContent='';$('fx').hidden=true;$('returnFilm').hidden=true;document.body.classList.remove('proposal');try{movie.currentTime=0}catch(e){}cover.hidden=false;$('film').hidden=true;$('filmActions').hidden=true;$('fallback').hidden=true;movie.controls=false;window.scrollTo(0,0);$('play').focus()});
+$('play').addEventListener('click',()=>{cover.hidden=true;$('film').hidden=false;$('filmActions').hidden=false;movie.controls=false;movie.muted=false;customMusic=false;song.currentTime=0;const musicStart=song.play();musicStart.then(()=>{customMusic=true;movie.muted=true;if(proposalActive||!cover.hidden)song.pause()}).catch(()=>{customMusic=false;movie.muted=false});const playing=movie.play();if(opening.requestFullscreen){try{opening.requestFullscreen().catch(()=>{})}catch(e){}}playing.catch(()=>{movie.controls=true;unavailable()})});
+movie.addEventListener('pause',()=>{if(customMusic)song.pause()});movie.addEventListener('play',()=>{if(customMusic)song.play().catch(()=>{})});movie.addEventListener('seeking',()=>{if(customMusic&&Number.isFinite(song.duration))song.currentTime=Math.min(movie.currentTime,song.duration)});movie.addEventListener('ended',endFilm);movie.addEventListener('error',unavailable);movie.querySelector('source').addEventListener('error',unavailable);$('skip').addEventListener('click',endFilm);
+const no=$('no');let dodges=0;
+function resetNo(){dodges=0;no.classList.remove('run');no.style.left='';no.style.top=''}
+function dodge(e){if(reduce||dodges>=3||!$('ask').classList.contains('on'))return;dodges++;const b=no.getBoundingClientRect(),yes=$('yes').getBoundingClientRect(),pad=18;const maxX=Math.max(pad,innerWidth-b.width-pad),maxY=Math.max(pad,innerHeight-b.height-pad);let x=pad,y=pad;for(let i=0;i<30;i++){x=pad+R()*(maxX-pad);y=pad+R()*(maxY-pad);if(Math.hypot(x-b.left,y-b.top)>90&&(x+b.width<yes.left-12||x>yes.right+12||y+b.height<yes.top-12||y>yes.bottom+12))break}no.classList.add('run');no.style.left=x+'px';no.style.top=y+'px';$('tease').textContent=['Ơ, em chắc chưa? 😚','Nút Không đang chạy trốn kìa! 💕','Anh vẫn chờ câu trả lời của em.'][dodges-1];if(e.cancelable&&e.pointerType==='touch')e.preventDefault()}
+no.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')dodge(e)});
+no.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')dodge(e)});
+no.addEventListener('click',()=>{$('tease').textContent='Anh hiểu. Cảm ơn em đã thành thật. Anh tôn trọng quyết định của em.';});
+$('yes').addEventListener('click',()=>{$('ask').classList.remove('on');resetNo();for(const d of dots){const a=R()*7,v=4+R()*9;d.vx=Math.cos(a)*v;d.vy=Math.sin(a)*v}heartTarget=0;bokehAmt=1;if(!reduce){firework(W/2,H*.36);let n=0;fw=setInterval(()=>{firework(W*(.15+R()*.7),H*(.12+R()*.35));if(++n>20)clearInterval(fw)},650)}const d=new Date();$('day').textContent='Ngày chúng mình bắt đầu: '+d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();celebrateTimer=setTimeout(()=>{if(proposalActive)$('end').classList.add('on')},reduce?0:1200)});
+$('returnFilm').addEventListener('click',()=>{proposalActive=false;song.pause();customMusic=false;resetNo();clearTimeout(revealTimer);clearTimeout(celebrateTimer);clearInterval(fw);sparks.length=0;heartTarget=0;heartAmt=0;bokehAmt=0;$('ask').classList.remove('on');$('end').classList.remove('on');$('tease').textContent='';$('fx').hidden=true;$('returnFilm').hidden=true;document.body.classList.remove('proposal');try{movie.currentTime=0}catch(e){}cover.hidden=false;$('film').hidden=true;$('filmActions').hidden=true;$('fallback').hidden=true;movie.controls=false;window.scrollTo(0,0);$('play').focus()});
 </script></body></html>
