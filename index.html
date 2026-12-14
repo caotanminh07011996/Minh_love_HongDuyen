@@ -47,6 +47,16 @@ html,body{width:100%;height:100%;overflow:hidden}main{width:100%;height:100%;max
 #ask .row{flex:none;margin-top:clamp(12px,2.5vh,22px);min-height:48px}
 #ask .tease{flex:none;margin:8px 0 0;min-height:0}
 @media(max-height:500px){#ask.on{top:var(--proposal-top,49%);padding-bottom:8px}#ask #heartNames{font-size:18px;margin-bottom:7px}#ask .name{font-size:22px}#ask .fr{margin-top:4px;font-size:13px}#ask .row{margin-top:8px;min-height:38px}#ask .btn{min-height:38px;padding:6px 20px;font-size:15px}}
+/* Restore the original romantic serif typography; never use dark text. */
+body{color:#fff2f8}
+#ask .name{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:500;font-size:clamp(28px,7vw,50px);color:#fff2f8;-webkit-text-fill-color:#fff2f8}
+#ask #heartNames{font-family:Georgia,'Times New Roman',serif;font-weight:600;font-style:italic;color:#fff1f6}
+#ask .fr{font-family:Georgia,'Times New Roman',serif;font-style:italic;color:#ffd0e1}
+button,.btn,.play,.secondary,.return-film{color:#fff4f8;-webkit-text-fill-color:#fff4f8}
+#ask .tease,.caption,.hint,.intro,.eyebrow,#end .thanks,#end .date{color:#ffe0ed}
+#heartNames .redHeart{color:#ff1744;-webkit-text-fill-color:#ff1744}
+@media(max-width:600px){#ask .name{font-size:clamp(25px,7vw,38px)}#ask #heartNames{font-size:clamp(19px,5.5vw,29px)}}
+@media(max-height:500px){#ask .name{font-size:22px}#ask #heartNames{font-size:18px}}
 </style></head>
 <body><main><header><strong>M &amp; D.</strong><span>Un petit film pour toi</span></header>
 <section id="opening"><div class="film" id="film" hidden><video id="movie" muted playsinline preload="metadata" poster="assets/poster.jpg" aria-label="Câu chuyện Minh và Hồng Duyên"><source src="assets/first-date.mp4" type="video/mp4">Trình duyệt của bạn không hỗ trợ phát video.</video></div><div id="start"><div><p class="eyebrow">Dành riêng cho Hồng Duyên · 18.12.2026</p><h1>Trái tim<br>không cần<br>lập trình</h1><button class="play" id="play" aria-label="Bắt đầu"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg></button><p class="hint">Bật âm lượng và chạm để bắt đầu</p></div></div><div class="under" id="filmActions" hidden><button class="secondary" id="skip">Tiếp tục →</button></div><p id="fallback" hidden class="caption">Không thể tải video. <a style="color:inherit" href="legacy.html">Xem phiên bản trước</a>.</p><p class="caption" id="status" role="status" hidden></p></section>
