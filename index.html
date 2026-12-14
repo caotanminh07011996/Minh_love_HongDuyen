@@ -39,10 +39,18 @@ html,body{width:100%;height:100%;overflow:hidden}main{width:100%;height:100%;max
 /* Use the couple's photo instead of black letterboxing, without cropping the movie. */
 #opening,#opening:fullscreen,.film{background:#e2d7df url('assets/film-background.jpg') center center / cover no-repeat}.film video{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:100%;height:auto;max-height:100%;aspect-ratio:16/9;object-fit:contain;background:transparent}@media(min-aspect-ratio:16/9){.film video{width:auto;height:100%;max-width:100%}}#start{background:linear-gradient(180deg,#30102255,#301022b0),url('assets/film-background.jpg') center / cover no-repeat,#41132b}
 #heartNames{position:fixed;z-index:11;left:0;right:0;top:var(--heart-name-y,57%);display:flex;justify-content:center;align-items:center;gap:clamp(7px,2vw,16px);color:#fff1f6;font:italic 600 clamp(21px,5vw,39px)/1.2 Georgia,serif;text-shadow:0 2px 15px #ff589c99;pointer-events:none;animation:fade 1.2s ease both}#heartNames .redHeart{display:inline-block;color:#ff1744;font:normal 1.18em/1 Georgia,serif;text-shadow:0 0 16px #ff174477;transform:scale(var(--name-beat,1));transform-origin:center}#heartNames[hidden]{display:none!important}@media(max-height:500px){#heartNames{font-size:clamp(17px,3.8vh,25px)}}
+/* Responsive proposal: one flow for names, question and buttons. */
+#ask.on{display:flex;justify-content:flex-start;align-items:center;top:var(--proposal-top,53%);bottom:0;padding:0 16px max(12px,env(safe-area-inset-bottom));overflow-y:auto;gap:0}
+#ask #heartNames{position:static;flex:none;margin:0 0 clamp(12px,2.4vh,24px);font-size:clamp(20px,5vw,39px);line-height:1.25;white-space:nowrap}
+#ask .name{font-size:clamp(24px,6.6vw,48px);line-height:1.17;flex:none}
+#ask .fr{font-size:clamp(14px,4vw,18px);margin-top:10px}
+#ask .row{flex:none;margin-top:clamp(12px,2.5vh,22px);min-height:48px}
+#ask .tease{flex:none;margin:8px 0 0;min-height:0}
+@media(max-height:500px){#ask.on{top:var(--proposal-top,49%);padding-bottom:8px}#ask #heartNames{font-size:18px;margin-bottom:7px}#ask .name{font-size:22px}#ask .fr{margin-top:4px;font-size:13px}#ask .row{margin-top:8px;min-height:38px}#ask .btn{min-height:38px;padding:6px 20px;font-size:15px}}
 </style></head>
 <body><main><header><strong>M &amp; D.</strong><span>Un petit film pour toi</span></header>
 <section id="opening"><div class="film" id="film" hidden><video id="movie" muted playsinline preload="metadata" poster="assets/poster.jpg" aria-label="Câu chuyện Minh và Hồng Duyên"><source src="assets/first-date.mp4" type="video/mp4">Trình duyệt của bạn không hỗ trợ phát video.</video></div><div id="start"><div><p class="eyebrow">Dành riêng cho Hồng Duyên · 18.12.2026</p><h1>Trái tim<br>không cần<br>lập trình</h1><button class="play" id="play" aria-label="Bắt đầu"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg></button><p class="hint">Bật âm lượng và chạm để bắt đầu</p></div></div><div class="under" id="filmActions" hidden><button class="secondary" id="skip">Tiếp tục →</button></div><p id="fallback" hidden class="caption">Không thể tải video. <a style="color:inherit" href="legacy.html">Xem phiên bản trước</a>.</p><p class="caption" id="status" role="status" hidden></p></section>
-<footer><span>Made with care · M &amp; D</span><span>Pour toi.</span></footer></main><audio id="loveSong" preload="auto" src="assets/my-love.mp3" loop></audio><canvas id="fx" hidden></canvas><div id="heartNames" hidden aria-label="Tấn Minh yêu Hồng Duyên"><span>Tấn Minh</span><span class="redHeart" aria-hidden="true">♥</span><span>Hồng Duyên</span></div><section id="ask">
+<footer><span>Made with care · M &amp; D</span><span>Pour toi.</span></footer></main><audio id="loveSong" preload="auto" src="assets/my-love.mp3" loop></audio><canvas id="fx" hidden></canvas><section id="ask"><div id="heartNames" hidden aria-label="Tấn Minh yêu Hồng Duyên"><span>Tấn Minh</span><span class="redHeart" aria-hidden="true">♥</span><span>Hồng Duyên</span></div>
   <p class="name">Hồng Duyên,<br>em làm người yêu anh nhé?</p>
   <p class="fr">Veux-tu sortir avec moi ?</p>
   <div class="row"><button class="btn yes" id="yes">Dạ ❤️</button><button class="btn no" id="no">Không</button></div>
@@ -106,9 +114,9 @@ const movie=$('movie'),cover=$('start'),opening=$('opening'),status=$('status');
       const elapsed=reduce?4000:Math.max(0,now-heartStart), gather=3200;
       const phase=((Math.max(0,elapsed-gather))%900)/900;
       const beat=1+(reduce||elapsed<gather?0:.18*Math.exp(-(((phase-.13)/.07)**2))+.11*Math.exp(-(((phase-.35)/.09)**2))-.035*Math.exp(-(((phase-.52)/.13)**2)));
-      const sc=Math.min(W*.78,H*.35,570)/32,cx=W/2,cy=H*.30,scale=sc*beat;
+      const compact=H<520;const sc=Math.min(W*.78,H*(compact?.29:.32),570)/32,cx=W/2,cy=H*(compact?.25:.28),scale=sc*beat;
       const names=$('heartNames');
-      if(!names.hidden){names.style.setProperty('--heart-name-y',Math.round(cy+17*sc*1.18+Math.max(10,H*.017))+'px');names.style.setProperty('--name-beat',String(1+(beat-1)*1.6))}
+      if(!names.hidden){$('ask').style.setProperty('--proposal-top',Math.round(cy+17*sc*1.22+Math.max(12,H*.025))+'px');names.style.setProperty('--name-beat',String(1+(beat-1)*1.6))}
       const pulseActive=!reduce&&elapsed>=gather&&heartTarget;
       ctx.save();
       const glow=ctx.createRadialGradient(cx,cy,0,cx,cy,sc*24);
