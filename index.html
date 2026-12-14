@@ -3,520 +3,330 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Gửi em</title>
-<meta name="description" content="Trái tim không cần lập trình: một phim ngắn tỏ tình.">
+<title>Trái tim không cần lập trình</title>
+<meta name="description" content="Một phim ngắn tỏ tình.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500;1,700&family=Be+Vietnam+Pro:wght@300;400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--ink:#fff5f7;--rose:#ff8fab;--pink:#ffd6e0;--gold:#ffd27a;--hot:#ff4d79;--bar:max(5vh,28px)}
+:root{color-scheme:dark;--gold:#f6d38b;--rose:#ff8fab;--hot:#ff4d79;--ink:#fff7f2;--bar:max(6vh,32px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
-body{margin:0;background:#0b0508;color:var(--ink);font:16px/1.6 "Be Vietnam Pro",system-ui,sans-serif;overflow:hidden}
+html,body{height:100%;margin:0;background:#000;color:var(--ink);overflow:hidden;font:16px/1.6 "Be Vietnam Pro",system-ui,sans-serif}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
+.layer{position:fixed;inset:0;opacity:0;transition:opacity 2s ease;z-index:2;overflow:hidden}
+.layer.on{opacity:1}
+.ph{position:absolute;inset:-6%;background-size:cover;background-position:50% 35%;filter:contrast(1.08) saturate(1.12) brightness(.82);will-change:transform}
+.on .kb1{animation:kb1 18s ease-out both}@keyframes kb1{from{transform:scale(1.25) translate(2%,3%)}to{transform:scale(1.05) translate(-1%,-1%)}}
+.on .kb2{animation:kb2 18s ease-out both}@keyframes kb2{from{transform:scale(1.05) translate(0,-2%)}to{transform:scale(1.28) translate(0,3%)}}
+.grade{position:absolute;inset:0;background:linear-gradient(180deg,#0a0614cc 0%,transparent 30%,transparent 50%,#0a0410f2 100%),radial-gradient(120% 90% at 50% 40%,transparent 40%,#000c 100%)}
+.warm{position:absolute;inset:0;mix-blend-mode:soft-light;background:linear-gradient(135deg,#ff9a5a55,#7a2a6a55)}
+.leak{position:absolute;inset:-30%;mix-blend-mode:screen;opacity:.55;background:radial-gradient(40% 30% at 20% 30%,#ff7a4a88,transparent 70%),radial-gradient(35% 30% at 85% 70%,#ff3d8a66,transparent 70%);animation:leak 9s ease-in-out infinite alternate}
+@keyframes leak{to{transform:translate(8%,-6%) rotate(8deg);opacity:.85}}
+#split .half{position:absolute;top:0;bottom:0;width:50%;overflow:hidden;transition:transform 2.4s cubic-bezier(.6,0,.2,1)}
+#split .l{left:0;transform:translateX(-100%)}#split .r{right:0;transform:translateX(100%)}
+#split.on .l,#split.on .r{transform:none}
+#split .half .ph{inset:0}
+#split .seam{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:linear-gradient(transparent,#fff,transparent);box-shadow:0 0 30px 8px #ffd9a0aa;opacity:0;transition:opacity 1.5s 2s}
+#split.on .seam{opacity:1}
+#code,#classe{background:radial-gradient(circle at 50% 50%,#1a0b1f,#000 70%);display:grid;place-items:center}
+#code pre{margin:0;font:400 clamp(12px,3.4vw,15px)/1.8 "JetBrains Mono",monospace;color:#9fe8ff;text-shadow:0 0 10px #4fd8ff88;white-space:pre-wrap;max-width:88vw}
+#code pre .k{color:#ff8fab;text-shadow:0 0 10px #ff4d7999}
+#code pre .e{color:#ff6a6a}
+#classe{background:radial-gradient(circle at 50% 45%,#16233d,#05070f 75%)}
+.board{text-align:center;transform:rotate(-2deg)}
+.board p{margin:0;font:italic 500 clamp(30px,9vw,48px)/1.25 "Playfair Display",serif;color:#f4f1e8;text-shadow:0 0 18px #ffffff44;opacity:0;transform:translateY(10px);transition:opacity 1.2s,transform 1.2s}
+.board p.on{opacity:1;transform:none}
+.board p.s{font:300 14px "Be Vietnam Pro";letter-spacing:.14em;color:#9fb6e0;font-style:normal;margin-bottom:14px}
+.flag{display:flex;width:84px;height:5px;margin:22px auto 0;border-radius:3px;overflow:hidden;opacity:.85}
+.flag i{flex:1}.flag i:nth-child(1){background:#2b59c3}.flag i:nth-child(2){background:#fff}.flag i:nth-child(3){background:#e63946}
+#movie{background:radial-gradient(circle at 50% 40%,#2a1030,#05030a 75%);display:grid;place-items:center}
+.phone{width:min(58vw,300px);aspect-ratio:9/16;border-radius:28px;padding:8px;background:#111;box-shadow:0 0 0 1px #ffffff22,0 30px 80px #000,0 0 80px #ff4d7944;transform:rotate(-3deg) scale(.92);transition:transform 9s ease-out}
+#movie.on .phone{transform:rotate(1deg) scale(1)}
+.phone div{width:100%;height:100%;border-radius:22px;background:url(photos/xemphim.jpg) center/cover}
 .bar{position:fixed;left:0;right:0;background:#000;z-index:20;pointer-events:none}
 .bar.t{top:0;height:calc(var(--bar) + env(safe-area-inset-top))}.bar.b{bottom:0;height:calc(var(--bar) + env(safe-area-inset-bottom))}
-.grain{position:fixed;inset:-20px;z-index:19;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain .5s steps(3) infinite}
+.grain{position:fixed;inset:-20px;z-index:19;pointer-events:none;opacity:.08;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain .4s steps(3) infinite}
 @keyframes grain{33%{transform:translate(-8px,6px)}66%{transform:translate(6px,-8px)}}
-.vig{position:fixed;inset:0;z-index:18;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,#000a)}
-
-/* music */
-.music{position:fixed;top:calc(var(--bar) + env(safe-area-inset-top) + 8px);right:10px;z-index:21;display:flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border-radius:999px;background:#0008;border:1px solid #fff3;color:#fff;font:500 13px "Be Vietnam Pro",sans-serif;cursor:pointer;backdrop-filter:blur(6px)}
-.music svg{width:16px;height:16px}
-.music.playing svg{animation:spin 3s linear infinite}
+.prog{position:fixed;left:0;bottom:env(safe-area-inset-bottom);height:2px;background:linear-gradient(90deg,var(--gold),var(--hot));z-index:21;width:0;transition:width .5s linear}
+#sub{position:fixed;left:0;right:0;bottom:calc(var(--bar) + env(safe-area-inset-bottom) + 6vh);z-index:10;text-align:center;padding:0 24px;pointer-events:none}
+#sub p{margin:0 auto;max-width:560px;font:300 clamp(18px,5vw,22px)/1.55 "Be Vietnam Pro",sans-serif;text-shadow:0 2px 14px #000,0 0 2px #000;opacity:0;transform:translateY(8px);filter:blur(4px);transition:opacity 1s,transform 1s,filter 1s}
+#sub p.on{opacity:1;transform:none;filter:none}
+#sub p b{font-weight:600;color:var(--gold)}
+#sub p i{font-family:"Playfair Display";font-style:italic;color:#fff}
+.card{position:fixed;inset:0;z-index:11;display:grid;place-items:center;text-align:center;padding:24px;pointer-events:none;opacity:0;transition:opacity 1.6s}
+.card.on{opacity:1}
+.kicker{font:400 13px "Be Vietnam Pro";letter-spacing:.14em;color:#ffffffa8;margin:0 0 14px}
+.big{font:italic 700 clamp(40px,12vw,68px)/1.05 "Playfair Display",serif;margin:0;background:linear-gradient(180deg,#fff7e6,#f6d38b 60%,#d99a52);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 30px #f6a85a66)}
+.name{font:italic 500 clamp(30px,9vw,46px)/1.1 "Playfair Display",serif;margin:0;color:#fff;text-shadow:0 4px 30px #000}
+.role{font:300 15px "Be Vietnam Pro";color:var(--gold);letter-spacing:.08em;margin:8px 0 0}
+.lower{place-items:end center;padding-bottom:calc(var(--bar) + 22vh)}
+#start{position:fixed;inset:0;z-index:30;display:grid;place-items:center;text-align:center;background:radial-gradient(circle at 50% 45%,#2a0d1c,#000 72%);transition:opacity 1.2s;padding:20px}
+#start.off{opacity:0;pointer-events:none}
+.play{margin:34px auto 0;width:84px;height:84px;border-radius:50%;border:1.5px solid #f6d38bcc;background:#f6d38b14;color:var(--gold);cursor:pointer;display:grid;place-items:center;animation:ring 2.4s ease-out infinite}
+.play svg{width:30px;height:30px;margin-left:5px}
+@keyframes ring{0%{box-shadow:0 0 0 0 #f6d38b66}100%{box-shadow:0 0 0 26px #f6d38b00}}
+.hint{font-size:13px;color:#ffffff90;margin-top:16px}
+#ask{position:fixed;inset:0;z-index:12;display:none;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:0 22px calc(var(--bar) + env(safe-area-inset-bottom) + 5vh)}
+#ask.on{display:flex;animation:fade 1.6s ease both}
+@keyframes fade{from{opacity:0}}
+#ask .name{font-size:clamp(32px,9.5vw,50px)}
+#ask .fr{font:italic 500 18px "Playfair Display";color:var(--gold);margin:8px 0 0}
+.row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:22px;min-height:54px}
+.btn{font:600 17px "Be Vietnam Pro",sans-serif;min-height:52px;padding:12px 30px;border-radius:999px;border:0;cursor:pointer;transition:transform .2s}
+.btn:focus-visible,.play:focus-visible,.music:focus-visible,.skip:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.yes{background:linear-gradient(135deg,#ff4d79,#ff9a8b);color:#fff;box-shadow:0 10px 30px #ff4d7977}
+.no{background:#ffffff1a;color:#fff;border:1px solid #ffffff55;backdrop-filter:blur(6px)}
+.no.run{position:fixed;transition:left .25s,top .25s;z-index:22}
+.tease{min-height:22px;margin:12px 0 0;color:#ffc2d1;font-size:14px}
+#end{position:fixed;inset:0;z-index:12;display:none;flex-direction:column;align-items:center;text-align:center;padding:calc(var(--bar) + env(safe-area-inset-top) + 5vh) 22px 0}
+#end.on{display:flex;animation:fade 2s ease both}
+.thanks{max-width:460px;margin:12px auto 0;font:300 16px/1.65 "Be Vietnam Pro";color:#ffe9ee;text-shadow:0 2px 10px #000}
+.couple{display:flex;align-items:center;justify-content:center;margin:18px 0 10px}
+.couple .c{width:88px;height:88px;border-radius:50%;border:2px solid var(--gold);background-size:cover;background-position:50% 25%;box-shadow:0 0 30px #f6a85a55}
+.couple .m{width:34px;height:34px;margin:0 -8px;z-index:2;color:var(--hot);filter:drop-shadow(0 0 10px #ff4d79);animation:beat 1.2s infinite}
+@keyframes beat{0%,100%{transform:scale(1)}20%{transform:scale(1.25)}40%{transform:scale(1)}60%{transform:scale(1.12)}}
+.date{font:300 14px "Be Vietnam Pro";color:var(--gold);letter-spacing:.06em;margin:0}
+.credits{flex:1;width:100%;overflow:hidden;margin-top:10px;-webkit-mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent);mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent)}
+.roll{animation:roll 26s linear 4s both}
+@keyframes roll{from{transform:translateY(60%)}to{transform:translateY(-100%)}}
+.roll p{margin:0 0 20px;font:300 12px "Be Vietnam Pro";letter-spacing:.14em;color:#ffffff90}
+.roll p b{display:block;font:italic 500 20px "Playfair Display";letter-spacing:0;color:#fff;margin-top:2px}
+.music{position:fixed;top:calc(var(--bar) + env(safe-area-inset-top) + 8px);right:10px;z-index:25;display:flex;align-items:center;gap:6px;min-height:38px;padding:6px 12px;border-radius:999px;background:#0007;border:1px solid #ffffff2a;color:#fff;font:400 12px "Be Vietnam Pro";cursor:pointer;backdrop-filter:blur(8px)}
+.music svg{width:15px;height:15px}.music.playing svg{animation:spin 3s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.mini{position:fixed;left:10px;bottom:calc(var(--bar) + env(safe-area-inset-bottom) + 8px);width:160px;height:90px;z-index:21;border-radius:8px;overflow:hidden;box-shadow:0 8px 24px #000a;transform:translateY(160%);transition:transform .5s}
+.mini{position:fixed;left:10px;bottom:calc(var(--bar) + env(safe-area-inset-bottom) + 8px);width:144px;height:81px;z-index:25;border-radius:8px;overflow:hidden;box-shadow:0 8px 24px #000a;opacity:.85;transform:translateY(180%);transition:transform .6s}
 .mini.on{transform:none}
 .mini iframe{width:100%;height:100%;border:0;display:block}
-.mfall{position:fixed;right:10px;top:calc(var(--bar) + env(safe-area-inset-top) + 56px);z-index:21;font-size:13px;color:var(--pink);display:none}
-
-section{position:fixed;inset:0;display:none;flex-direction:column;padding:calc(var(--bar) + env(safe-area-inset-top)) 0 calc(var(--bar) + env(safe-area-inset-bottom))}
-section.on{display:flex;animation:fade 1s ease both}
-@keyframes fade{from{opacity:0}}
-.stage{flex:1 1 auto;width:100%;display:block;min-height:0}
-.nar{flex:none;padding:16px 22px 18px;background:linear-gradient(transparent,#000c 30%);margin-top:-40px;position:relative;text-align:center}
-.nar p{margin:0 auto;max-width:520px;font-size:16.5px;font-weight:300;min-height:3.2em;line-height:1.65;cursor:pointer}
-.nar p b{font-weight:600;color:var(--pink)}
-.cur::after{content:"";display:inline-block;width:2px;height:1em;background:var(--pink);margin-left:3px;vertical-align:-2px;animation:bl .8s steps(1) infinite}
-@keyframes bl{50%{opacity:0}}
-.chap{position:absolute;left:0;right:0;top:calc(var(--bar) + env(safe-area-inset-top) + 56px);text-align:center;pointer-events:none;animation:chap 3.2s ease both;z-index:2}
-.chap small{display:block;font-size:13px;color:#ffffffb0;letter-spacing:.04em}
-.chap span{font:700 clamp(30px,8.5vw,42px)/1.1 "Dancing Script",cursive;color:#fff;text-shadow:0 4px 24px #000}
-@keyframes chap{0%{opacity:0;transform:translateY(10px)}15%,75%{opacity:1;transform:none}100%{opacity:0}}
-.go{margin-top:10px;min-height:46px;padding:10px 28px;border-radius:999px;border:1px solid #ffffff55;background:#ffffff14;color:#fff;font:500 15px "Be Vietnam Pro";cursor:pointer;opacity:0;pointer-events:none;transition:opacity .5s}
-.go.show{opacity:1;pointer-events:auto}
-.btn{font:600 17px "Be Vietnam Pro",sans-serif;min-height:48px;padding:12px 26px;border-radius:999px;border:0;cursor:pointer;transition:transform .15s}
-.btn:focus-visible,.go:focus-visible,.music:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-.yes{background:linear-gradient(135deg,#ff4d79,#ff8fab);color:#fff;box-shadow:0 10px 26px #ff4d7966;animation:pulse 2s ease-in-out infinite}
-@keyframes pulse{50%{box-shadow:0 10px 38px #ff4d79bb}}
-.no{background:#fff2;color:var(--ink);border:1px solid #fff5}
-.no.run{position:fixed;transition:left .25s,top .25s;z-index:22}
-
-/* title */
-#s0{justify-content:center;align-items:center;text-align:center;background:radial-gradient(circle at 50% 40%,#3a0c1c,#0b0508 70%)}
-.leader{width:150px;height:150px;border-radius:50%;border:2px solid #fff6;display:grid;place-items:center;font:300 72px "Be Vietnam Pro";position:relative}
-.leader::before{content:"";position:absolute;inset:8px;border-radius:50%;background:conic-gradient(#fff3 var(--p,0%),transparent 0)}
-.presents{font-size:13px;color:#ffffffa0;letter-spacing:.06em;margin:0 0 10px}
-.ttl{font:700 clamp(44px,13vw,64px)/1 "Dancing Script",cursive;color:var(--pink);text-shadow:0 0 30px #ff4d7988;margin:0 18px}
-.stars{font-size:15px;color:#fff;margin:14px 0 28px}
-.stars i{font-style:normal;color:var(--gold)}
-
-/* svg anim */
-.eye{animation:blink 4.5s infinite;transform-box:fill-box;transform-origin:center}
-@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
-.bob{animation:bob 1.6s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-4px)}}
-.ant{animation:ant 1.2s ease-in-out infinite}
-@keyframes ant{50%{fill:#ffd27a}}
-.tw{animation:tw 1.8s ease-in-out infinite alternate}
-@keyframes tw{from{opacity:.25}to{opacity:1}}
-.snow{animation:snow linear infinite}
-@keyframes snow{from{transform:translateY(-30px)}to{transform:translateY(430px)}}
-.inL{animation:inL 2.6s cubic-bezier(.2,.7,.3,1) both}
-@keyframes inL{from{transform:translateX(-220px)}}
-.inR{animation:inR 2.6s cubic-bezier(.2,.7,.3,1) both}
-@keyframes inR{from{transform:translateX(220px)}}
-.rise{animation:rise 3s ease-in-out 2.4s infinite;opacity:0}
-@keyframes rise{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(-120px);opacity:0}}
-.steam{animation:steam 2.5s ease-in-out infinite}
-@keyframes steam{0%{opacity:0;transform:translateY(4px)}50%{opacity:.7}100%{opacity:0;transform:translateY(-14px)}}
-.sway{animation:sway 3s ease-in-out infinite}
-@keyframes sway{50%{transform:translateY(-2px)}}
-.zoom{animation:zoom 14s ease-out both;transform-origin:50% 60%}
-@keyframes zoom{from{transform:scale(1.12)}}
-
-/* album */
-#s4{background:#120609}
-.album{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:80px 12vw 16px;scrollbar-width:none;flex:1;align-items:center}
-.album::-webkit-scrollbar{display:none}
-.pol{flex:none;width:min(62vw,250px);scroll-snap-align:center;background:#fff;padding:10px 10px 0;border-radius:4px;box-shadow:0 16px 36px #000c;transform:rotate(var(--r));transition:transform .4s;color:#5a1226;margin:0}
-.pol.c{transform:rotate(0) scale(1.04)}
-.pol .ph{aspect-ratio:4/5;overflow:hidden;background:linear-gradient(135deg,#ffd6e0,#ff8fab);display:grid;place-items:center}
-.pol img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
-.pol .ph svg{width:44%;opacity:.7}
-.pol figcaption{font:700 21px/1.2 "Dancing Script",cursive;padding:10px 4px 14px;min-height:54px;display:grid;place-items:center;text-align:center}
-.dots{display:flex;gap:8px;justify-content:center}
-.dots i{width:8px;height:8px;border-radius:50%;background:#fff4;transition:.3s}
-.dots i.on{background:var(--rose);transform:scale(1.3)}
-
-/* question */
-.q{font:700 clamp(30px,8.5vw,40px)/1.15 "Dancing Script",cursive;color:#fff;margin:0}
-.row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:16px;min-height:52px}
-.tease{min-height:24px;margin:10px 0 0;color:#ffc2d1;font-size:14px}
-
-/* ending */
-.credits{flex:1;min-height:0;overflow:hidden;position:relative;-webkit-mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent);mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent);text-align:center}
-.roll{animation:roll 24s linear 2s both}
-@keyframes roll{from{transform:translateY(60%)}to{transform:translateY(-100%)}}
-.roll h3{font:700 32px/1.1 "Dancing Script",cursive;color:var(--pink);margin:0 0 10px}
-.roll p{margin:0 0 16px;font-size:13px;color:#ffffffb0}
-.roll p b{display:block;font-size:17px;color:#fff;font-weight:600}
-.couple{display:flex;justify-content:center;align-items:center;margin:8px 0}
-.couple .c{width:70px;height:70px;border-radius:50%;border:3px solid #fff;overflow:hidden;background:linear-gradient(135deg,#ffd6e0,#ff8fab)}
-.couple .c img{width:100%;height:100%;object-fit:cover;object-position:50% 22%}
-.couple .m{width:30px;margin:0 -6px;z-index:2;animation:beat 1.2s infinite}
-@keyframes beat{0%,100%{transform:scale(1)}20%{transform:scale(1.2)}40%{transform:scale(1)}60%{transform:scale(1.1)}}
-.date{display:inline-block;padding:6px 14px;border-radius:10px;border:1px dashed #ffd27a88;color:var(--gold);font-size:14px}
-.burst{position:fixed;pointer-events:none;z-index:23;animation:fly 1.6s ease-out forwards}
-@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(.4);opacity:0}}
-.conf{position:fixed;top:-12px;width:8px;height:14px;z-index:23;pointer-events:none;animation:fall linear forwards}
-@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rise{opacity:1}}
+.mfall{position:fixed;right:10px;top:calc(var(--bar) + env(safe-area-inset-top) + 52px);z-index:25;font-size:12px;color:var(--rose);display:none}
+.skip{position:fixed;left:10px;top:calc(var(--bar) + env(safe-area-inset-top) + 8px);z-index:25;min-height:38px;padding:6px 12px;border-radius:999px;background:#0007;border:1px solid #ffffff2a;color:#ffffffb0;font:400 12px "Be Vietnam Pro";cursor:pointer;display:none}
+@media (prefers-reduced-motion:reduce){.kb1,.kb2,.leak,.grain,.roll{animation:none!important}}
 </style>
 </head>
 <body>
-<div class="bar t"></div><div class="bar b"></div><div class="grain"></div><div class="vig"></div>
-<button class="music" id="mbtn" aria-label="Bật hoặc tắt nhạc"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg><span id="mlab">Nhạc: My Love</span></button>
+<canvas id="fx"></canvas>
+
+<div class="layer" id="shotA"><div class="ph kb1" style="background-image:url(photos/anh.jpg)"></div><div class="warm"></div><div class="leak"></div><div class="grade"></div></div>
+<div class="layer" id="code"><pre id="codeTxt"></pre></div>
+<div class="layer" id="shotB"><div class="ph kb2" style="background-image:url(photos/em.jpg);background-position:50% 25%"></div><div class="warm"></div><div class="leak"></div><div class="grade"></div></div>
+<div class="layer" id="classe"><div class="board" id="board"><p class="s">LỚP HỌC TIẾNG PHÁP · LEÇON 1</p><p>Bonjour.</p><p>Je m'appelle Minh.</p><p>Et toi ?</p><div class="flag"><i></i><i></i><i></i></div></div></div>
+<div class="layer" id="movie"><div class="phone"><div></div></div></div>
+<div class="layer" id="split">
+  <div class="half l"><div class="ph" style="background-image:url(photos/anh.jpg);background-position:55% 40%"></div><div class="grade"></div></div>
+  <div class="half r"><div class="ph" style="background-image:url(photos/em.jpg);background-position:50% 25%"></div><div class="grade"></div></div>
+  <div class="seam"></div>
+</div>
+
+<div class="card" id="title"><div><p class="kicker">TẤN MINH GIỚI THIỆU</p><h1 class="big">Trái tim<br>không cần<br>lập trình</h1></div></div>
+<div class="card lower" id="nameA"><div><p class="name">Tấn Minh</p><p class="role">Kỹ sư robot</p></div></div>
+<div class="card lower" id="nameB"><div><p class="name">Hồng Duyên</p><p class="role">Cô giáo tiếng Anh</p></div></div>
+<div id="sub"><p id="subTxt"></p></div>
+
+<section id="ask">
+  <p class="name">Hồng Duyên,<br>em làm người yêu anh nhé?</p>
+  <p class="fr">Veux-tu sortir avec moi ?</p>
+  <div class="row"><button class="btn yes" id="yes">Đồng ý</button><button class="btn no" id="no">Không</button></div>
+  <p class="tease" id="tease" aria-live="polite"></p>
+</section>
+
+<section id="end">
+  <h2 class="big" style="font-size:clamp(40px,11vw,60px)">Anh yêu em!</h2>
+  <p class="thanks">Cảm ơn em đã đồng ý. Từ hôm nay, anh hứa sẽ luôn ở bên, nắm tay em đi qua mọi ngày nắng và cả ngày mưa.</p>
+  <div class="couple"><div class="c" style="background-image:url(photos/anh.jpg)"></div><svg class="m" viewBox="0 0 32 29"><path fill="currentColor" d="M16 29 2.7 15.6A8.3 8.3 0 0 1 16 4.9a8.3 8.3 0 0 1 13.3 10.7z"/></svg><div class="c" style="background-image:url(photos/em.jpg)"></div></div>
+  <p class="date" id="day"></p>
+  <div class="credits"><div class="roll">
+    <p>NAM CHÍNH<b>Tấn Minh</b></p>
+    <p>NỮ CHÍNH<b>Hồng Duyên</b></p>
+    <p>NƠI BẮT ĐẦU<b>Lớp học tiếng Pháp</b></p>
+    <p>RẠP CHIẾU YÊU THÍCH<b>Hai màn hình, một bộ phim</b></p>
+    <p>NHẠC PHIM<b>My Love · Westlife</b></p>
+    <p>ĐẠO DIỄN &amp; BIÊN KỊCH<b>Người yêu em nhất</b></p>
+    <p>PHẦN TIẾP THEO<b>Mỗi ngày, cùng em</b></p>
+  </div></div>
+</section>
+
+<div class="bar t"></div><div class="bar b"></div><div class="grain"></div><div class="prog" id="prog"></div>
+<button class="music" id="mbtn" aria-label="Bật hoặc tắt nhạc"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg><span id="mlab">My Love</span></button>
 <a class="mfall" id="mfall" href="https://www.youtube.com/watch?v=ulOb9gIGGd0" target="_blank" rel="noopener">Nghe trên YouTube ›</a>
+<button class="skip" id="skip">Tua tới câu hỏi ›</button>
 <div class="mini" id="mini"><div id="yt"></div></div>
 
-<!-- ===== Nhân vật ===== -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <symbol id="hp" viewBox="0 0 32 29"><path d="M16 29 2.7 15.6A8.3 8.3 0 0 1 16 4.9a8.3 8.3 0 0 1 13.3 10.7z"/></symbol>
-    <symbol id="minh" viewBox="0 0 100 230">
-      <ellipse cx="50" cy="226" rx="30" ry="4" fill="#0006"/>
-      <rect x="38" y="160" width="10" height="60" fill="#262630"/><rect x="52" y="160" width="10" height="60" fill="#2c2c36"/>
-      <ellipse cx="42" cy="221" rx="9" ry="4" fill="#3a2a20"/><ellipse cx="58" cy="221" rx="9" ry="4" fill="#3a2a20"/>
-      <rect x="18" y="84" width="13" height="72" rx="6.5" fill="#bfa88a" transform="rotate(7 24 84)"/>
-      <rect x="69" y="84" width="13" height="72" rx="6.5" fill="#bfa88a" transform="rotate(-7 76 84)"/>
-      <circle cx="17" cy="156" r="6.5" fill="#1d1d1f"/><circle cx="83" cy="156" r="6.5" fill="#1d1d1f"/>
-      <path d="M29 80Q50 70 71 80L77 172Q50 179 23 172Z" fill="#cdb79a"/>
-      <path d="M50 84V174" stroke="#b49e81" stroke-width="1.2"/>
-      <path d="M40 82 50 112 60 82" fill="none" stroke="#b49e81" stroke-width="1.5"/>
-      <circle cx="46" cy="124" r="1.8" fill="#8f7a60"/><circle cx="46" cy="140" r="1.8" fill="#8f7a60"/><circle cx="54" cy="124" r="1.8" fill="#8f7a60"/><circle cx="54" cy="140" r="1.8" fill="#8f7a60"/>
-      <rect x="45" y="60" width="10" height="14" fill="#e9bd96"/>
-      <path d="M35 72Q50 84 65 72L66 82Q50 94 34 82Z" fill="#8d8f94"/>
-      <rect x="53" y="80" width="10" height="52" rx="2" fill="#7f8186"/>
-      <path d="M53 132v5M56 132v5M59 132v5M62 132v5" stroke="#7f8186" stroke-width="1.4"/>
-      <circle cx="33" cy="47" r="4.5" fill="#e9bd96"/><circle cx="67" cy="47" r="4.5" fill="#e9bd96"/>
-      <ellipse cx="50" cy="45" rx="17" ry="20" fill="#f2c9a4"/>
-      <path d="M32 44Q28 18 52 18Q73 19 68 44Q67 32 60 29Q50 34 36 33Q33 38 32 44Z" fill="#141414"/>
-      <path d="M38 27Q50 14 66 26Q56 22 44 28Z" fill="#232323"/>
-      <path d="M39 40h8M53 40h8" stroke="#141414" stroke-width="2" stroke-linecap="round"/>
-      <ellipse class="eye" cx="43" cy="46" rx="2.1" ry="2.7" fill="#1b1b1b"/><ellipse class="eye" cx="57" cy="46" rx="2.1" ry="2.7" fill="#1b1b1b"/>
-      <circle cx="39" cy="54" r="3.5" fill="#ff8fab" opacity=".35"/><circle cx="61" cy="54" r="3.5" fill="#ff8fab" opacity=".35"/>
-      <path d="M45 56Q50 60.5 55 56" fill="none" stroke="#7a3b2a" stroke-width="1.6" stroke-linecap="round"/>
-    </symbol>
-    <symbol id="duyen" viewBox="0 0 100 230">
-      <ellipse cx="50" cy="226" rx="28" ry="4" fill="#0006"/>
-      <path d="M28 40Q25 16 50 15Q75 16 72 40L77 132Q50 140 23 132Z" fill="#141014"/>
-      <rect x="42" y="186" width="7" height="32" fill="#f2cfb0"/><rect x="51" y="186" width="7" height="32" fill="#f2cfb0"/>
-      <ellipse cx="45" cy="220" rx="7" ry="3.5" fill="#e8dcc8"/><ellipse cx="55" cy="220" rx="7" ry="3.5" fill="#e8dcc8"/>
-      <path d="M31 118H69L78 192H22Z" fill="#f6f1ea"/>
-      <path d="M38 124 34 190M50 124V191M62 124 66 190" stroke="#e6ddd0" stroke-width="1"/>
-      <rect x="20" y="82" width="12" height="62" rx="6" fill="#fffaf2" transform="rotate(10 26 82)"/>
-      <rect x="68" y="82" width="12" height="62" rx="6" fill="#fffaf2" transform="rotate(-10 74 82)"/>
-      <circle cx="16" cy="143" r="5" fill="#f2cfb0"/><circle cx="84" cy="143" r="5" fill="#f2cfb0"/>
-      <path d="M30 78Q50 70 70 78L71 124H29Z" fill="#fffcf6"/>
-      <g fill="none" stroke="#e8e0d4" stroke-width="1.1"><path d="M36 90q3-3 6 0M48 86q3-3 6 0M58 94q3-3 6 0M40 104q3-3 6 0M54 108q3-3 6 0M34 116q3-3 6 0M60 118q3-3 6 0"/></g>
-      <path d="M38 76Q50 88 62 76" fill="none" stroke="#efe6da" stroke-width="5" stroke-linecap="round"/>
-      <rect x="45.5" y="60" width="9" height="13" fill="#ebc4a2"/>
-      <ellipse cx="50" cy="45" rx="15.5" ry="18.5" fill="#f7d7bb"/>
-      <path d="M34 42Q34 24 50 24Q66 24 66 42Q60 31 50 33Q40 31 34 42Z" fill="#141014"/>
-      <path d="M35 36Q29 64 33 96L38 96Q34 66 39 40Z" fill="#1c161c"/><path d="M65 36Q71 64 67 96L62 96Q66 66 61 40Z" fill="#1c161c"/>
-      <ellipse class="eye" cx="44" cy="46" rx="1.7" ry="2.2" fill="#1b1b1b"/><ellipse class="eye" cx="56" cy="46" rx="1.7" ry="2.2" fill="#1b1b1b"/>
-      <g fill="#ffd6e033" stroke="#2a2a2a" stroke-width="1.3"><circle cx="43.5" cy="46" r="5.4"/><circle cx="56.5" cy="46" r="5.4"/></g>
-      <path d="M48.9 45.5h2.2" stroke="#2a2a2a" stroke-width="1.3"/>
-      <circle cx="39" cy="54" r="3.3" fill="#ff8fab" opacity=".45"/><circle cx="61" cy="54" r="3.3" fill="#ff8fab" opacity=".45"/>
-      <path d="M46.5 56.5Q50 59.5 53.5 56.5" fill="#d9607a" stroke="#c54a66" stroke-width="1" stroke-linecap="round"/>
-    </symbol>
-    <symbol id="robot" viewBox="0 0 60 76">
-      <ellipse cx="30" cy="74" rx="18" ry="2.5" fill="#0006"/>
-      <line x1="30" y1="10" x2="30" y2="2" stroke="#9aa6b2" stroke-width="2"/><circle class="ant" cx="30" cy="3" r="3" fill="#ff4d79"/>
-      <rect x="12" y="10" width="36" height="26" rx="9" fill="#e7edf3"/>
-      <rect x="16" y="14" width="28" height="18" rx="6" fill="#1a2430"/>
-      <ellipse class="eye" cx="24" cy="23" rx="3" ry="3.5" fill="#6ff0ff"/><ellipse class="eye" cx="36" cy="23" rx="3" ry="3.5" fill="#6ff0ff"/>
-      <path d="M26 28.5Q30 31 34 28.5" fill="none" stroke="#6ff0ff" stroke-width="1.4" stroke-linecap="round"/>
-      <rect x="9" y="19" width="4" height="8" rx="2" fill="#c9d3dd"/><rect x="47" y="19" width="4" height="8" rx="2" fill="#c9d3dd"/>
-      <rect x="16" y="38" width="28" height="24" rx="7" fill="#dfe6ee"/>
-      <use href="#hp" x="24" y="44" width="12" height="11" fill="#ff4d79"/>
-      <rect x="7" y="40" width="7" height="16" rx="3.5" fill="#c9d3dd"/><rect x="46" y="40" width="7" height="16" rx="3.5" fill="#c9d3dd"/>
-      <circle cx="21" cy="66" r="6" fill="#4a5562"/><circle cx="39" cy="66" r="6" fill="#4a5562"/>
-      <circle cx="21" cy="66" r="2" fill="#9aa6b2"/><circle cx="39" cy="66" r="2" fill="#9aa6b2"/>
-    </symbol>
-    <linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1330"/><stop offset=".7" stop-color="#2a1640"/><stop offset="1" stop-color="#3b1a2e"/></linearGradient>
-    <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a0f3a"/><stop offset=".55" stop-color="#a23a5e"/><stop offset="1" stop-color="#ffb38a"/></linearGradient>
-    <radialGradient id="glow"><stop offset="0" stop-color="#ffd27a" stop-opacity=".8"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
-  </defs>
-</svg>
-
-<main>
-  <!-- 0: Màn mở đầu -->
-  <section id="s0" class="on">
-    <div class="leader" id="leader" style="display:none">3</div>
-    <div id="title">
-      <p class="presents">Một bộ phim ngắn của Tấn Minh</p>
-      <h1 class="ttl">Trái tim không cần lập trình</h1>
-      <p class="stars">Với sự tham gia của <i>Hồng Duyên</i></p>
-      <button class="btn yes" id="play">Chạm để xem phim</button>
-    </div>
-  </section>
-
-  <!-- 1: Phố đêm -->
-  <section id="s1">
-    <div class="chap"><small>Chương 1</small><span>Người kỹ sư robot</span></div>
-    <svg class="stage" viewBox="0 0 360 420" preserveAspectRatio="xMidYMax slice">
-      <g class="zoom">
-      <rect width="360" height="420" fill="url(#night)"/>
-      <circle cx="300" cy="70" r="20" fill="#fff6dc" opacity=".9"/>
-      <g fill="#1b1430"><rect x="-10" y="120" width="110" height="230"/><rect x="95" y="90" width="90" height="260"/><rect x="180" y="130" width="100" height="220"/><rect x="275" y="105" width="100" height="245"/></g>
-      <g fill="#ffcf7a" opacity=".75"><rect x="10" y="140" width="14" height="18"/><rect x="40" y="140" width="14" height="18"/><rect x="70" y="170" width="14" height="18"/><rect x="10" y="200" width="14" height="18"/><rect x="110" y="110" width="14" height="18"/><rect x="150" y="140" width="14" height="18"/><rect x="110" y="180" width="14" height="18"/><rect x="200" y="150" width="14" height="18"/><rect x="240" y="180" width="14" height="18"/><rect x="290" y="125" width="14" height="18"/><rect x="330" y="160" width="14" height="18"/><rect x="290" y="200" width="14" height="18"/></g>
-      <rect y="350" width="360" height="70" fill="#251c28"/><rect y="350" width="360" height="4" fill="#3a2d3a"/>
-      <g id="lights1"></g>
-      <rect x="318" y="210" width="5" height="140" fill="#2b2b2b"/><circle cx="320" cy="206" r="9" fill="#fff1c4"/><circle cx="320" cy="206" r="45" fill="url(#glow)"/>
-      <g class="inL"><use href="#minh" x="120" y="150" width="92" height="212"/></g>
-      <g class="inL"><g class="bob"><use href="#robot" x="215" y="300" width="48" height="61"/></g></g>
-      <g id="snow" fill="#fff"></g>
-      </g>
-    </svg>
-    <div class="nar"><p></p><button class="go">Tiếp ›</button></div>
-  </section>
-
-  <!-- 2: Quán cà phê -->
-  <section id="s2">
-    <div class="chap"><small>Chương 2</small><span>Cô giáo tiếng Anh</span></div>
-    <svg class="stage" viewBox="0 0 360 420" preserveAspectRatio="xMidYMax slice">
-      <g class="zoom">
-      <rect width="360" height="420" fill="#f1dfc8"/>
-      <path d="M-20 0H380V60Q180 130 -20 60Z" fill="#2f6b52"/>
-      <path d="M-20 60Q180 130 380 60" fill="none" stroke="#25563f" stroke-width="6"/>
-      <g fill="#fff3c9"><circle class="tw" cx="60" cy="40" r="4"/><circle class="tw" cx="140" cy="62" r="4" style="animation-delay:.6s"/><circle class="tw" cx="220" cy="62" r="4" style="animation-delay:1.2s"/><circle class="tw" cx="300" cy="40" r="4" style="animation-delay:.3s"/></g>
-      <rect x="26" y="130" width="62" height="78" fill="#8a5a3b"/><rect x="31" y="135" width="52" height="68" fill="#3d7a55"/><circle cx="57" cy="160" r="14" fill="#d8463b"/><circle cx="48" cy="182" r="9" fill="#e9a23b"/>
-      <rect x="272" y="124" width="62" height="78" fill="#8a5a3b"/><rect x="277" y="129" width="52" height="68" fill="#4f8a62"/><circle cx="296" cy="150" r="10" fill="#c93a3a"/><circle cx="312" cy="172" r="12" fill="#2f6b52"/>
-      <rect y="300" width="360" height="120" fill="#c8a27c"/>
-      <rect x="200" y="250" width="70" height="80" rx="16" fill="#8b7355"/>
-      <g class="sway"><use href="#duyen" x="122" y="128" width="96" height="221"/></g>
-      <ellipse cx="170" cy="318" rx="118" ry="16" fill="#a0724c"/><rect x="164" y="318" width="12" height="90" fill="#3a2a20"/>
-      <rect x="92" y="282" width="18" height="30" rx="3" fill="#ffffffcc"/><rect x="92" y="290" width="18" height="16" fill="#d6463b" opacity=".7"/><line x1="104" y1="270" x2="100" y2="290" stroke="#2a8a5a" stroke-width="2.5"/>
-      <rect x="212" y="292" width="20" height="18" rx="4" fill="#fff"/><path d="M232 296q8 0 8 6t-8 6" fill="none" stroke="#fff" stroke-width="3"/>
-      <path class="steam" d="M218 284q-4-6 0-12M226 284q-4-6 0-12" stroke="#fff" stroke-width="2" fill="none"/>
-      <ellipse cx="150" cy="312" rx="44" ry="9" fill="#d8b46a"/><ellipse cx="150" cy="304" rx="22" ry="11" fill="#d8b46a"/><rect x="128" y="303" width="44" height="6" fill="#1b1b1b"/>
-      <g fill="#2f6b52" font-family="Dancing Script" font-size="22" font-weight="700"><text x="250" y="112" class="tw">Hello!</text><text x="30" y="112" class="tw" style="animation-delay:.9s">A B C</text></g>
-      </g>
-    </svg>
-    <div class="nar"><p></p><button class="go">Tiếp ›</button></div>
-  </section>
-
-  <!-- 3: Gặp gỡ -->
-  <section id="s3">
-    <div class="chap"><small>Chương 3</small><span>Khi hai thế giới gặp nhau</span></div>
-    <svg class="stage" viewBox="0 0 360 420" preserveAspectRatio="xMidYMax slice">
-      <rect width="360" height="420" fill="url(#dusk)"/>
-      <circle cx="180" cy="250" r="70" fill="#ffd9a0" opacity=".5"/>
-      <g fill="#fff"><circle class="tw" cx="40" cy="50" r="1.5"/><circle class="tw" cx="110" cy="30" r="1.2" style="animation-delay:.5s"/><circle class="tw" cx="250" cy="44" r="1.5" style="animation-delay:1s"/><circle class="tw" cx="320" cy="80" r="1.2" style="animation-delay:.2s"/><circle class="tw" cx="190" cy="70" r="1" style="animation-delay:1.4s"/></g>
-      <path d="M0 330Q90 300 180 320T360 312V420H0Z" fill="#3b1a2e"/>
-      <g id="lights3"></g>
-      <g class="inL"><use href="#minh" x="40" y="132" width="90" height="207"/></g>
-      <g class="inR"><use href="#duyen" x="228" y="134" width="90" height="207"/></g>
-      <g class="bob"><use href="#robot" x="156" y="282" width="48" height="61"/></g>
-      <g fill="#ff4d79"><use class="rise" href="#hp" x="170" y="240" width="20" height="18"/><use class="rise" href="#hp" x="150" y="250" width="14" height="13" style="animation-delay:3.2s"/><use class="rise" href="#hp" x="195" y="250" width="14" height="13" style="animation-delay:4s"/></g>
-    </svg>
-    <div class="nar"><p></p><button class="go">Tiếp ›</button></div>
-  </section>
-
-  <!-- 4: Ảnh thật -->
-  <section id="s4">
-    <div class="chap"><small>Chương 4</small><span>Những thước phim thật</span></div>
-    <div class="album" id="album"></div>
-    <div class="dots" id="dots"></div>
-    <div class="nar" style="margin-top:0"><p></p><button class="go">Tiếp ›</button></div>
-  </section>
-
-  <!-- 5: Lời tỏ tình -->
-  <section id="s5">
-    <svg class="stage" viewBox="0 0 360 420" preserveAspectRatio="xMidYMax slice">
-      <rect width="360" height="420" fill="#1a0a14"/>
-      <circle cx="180" cy="230" r="150" fill="url(#glow)" opacity=".5"/>
-      <use href="#hp" x="70" y="60" width="220" height="200" fill="#ff4d79" opacity=".18"/>
-      <g class="inL"><use href="#minh" x="30" y="150" width="88" height="203"/></g>
-      <use href="#duyen" x="242" y="152" width="88" height="203"/>
-      <g class="bob">
-        <use href="#robot" x="150" y="290" width="60" height="76"/>
-        <line x1="150" y1="276" x2="160" y2="330" stroke="#c9d3dd" stroke-width="3"/><line x1="210" y1="276" x2="200" y2="330" stroke="#c9d3dd" stroke-width="3"/>
-        <rect x="118" y="212" width="124" height="66" rx="10" fill="#fff8f3"/>
-        <text x="180" y="240" text-anchor="middle" font-family="Dancing Script" font-weight="700" font-size="20" fill="#b3264a">Will you be</text>
-        <text x="180" y="265" text-anchor="middle" font-family="Dancing Script" font-weight="700" font-size="22" fill="#b3264a">my love?</text>
-      </g>
-    </svg>
-    <div class="nar" style="margin-top:-20px">
-      <h2 class="q">Hồng Duyên, em làm người yêu anh nhé?</h2>
-      <div class="row"><button class="btn yes" id="yes">Đồng ý</button><button class="btn no" id="no">Không</button></div>
-      <p class="tease" id="tease" aria-live="polite"></p>
-    </div>
-  </section>
-
-  <!-- 6: Kết phim -->
-  <section id="s6">
-    <svg class="stage" viewBox="0 60 360 320" preserveAspectRatio="xMidYMax slice" style="flex:none;height:44%">
-      <rect width="360" height="420" fill="url(#night)"/>
-      <g id="fw"></g>
-      <path d="M0 340Q180 310 360 340V420H0Z" fill="#2a1430"/>
-      <use href="#hp" x="140" y="96" width="80" height="72" fill="#ff4d79" opacity=".85" class="tw"/>
-      <use href="#minh" x="98" y="150" width="88" height="203"/>
-      <use href="#duyen" x="172" y="152" width="88" height="203"/>
-      <g class="bob"><use href="#robot" x="262" y="292" width="48" height="61"/></g>
-    </svg>
-    <div style="text-align:center;padding:8px 20px 0;flex:none">
-      <h2 class="q">Hết phim… nhưng chuyện mình mới bắt đầu</h2>
-      <div class="couple" id="couple"></div>
-      <span class="date" id="day"></span>
-    </div>
-    <div class="credits"><div class="roll">
-      <h3>Trái tim không cần lập trình</h3>
-      <p>Nam chính<b>Tấn Minh, kỹ sư robot</b></p>
-      <p>Nữ chính<b>Hồng Duyên, cô giáo tiếng Anh</b></p>
-      <p>Vai phụ đáng yêu<b>Robot nhỏ</b></p>
-      <p>Nhạc phim<b>My Love, Westlife</b></p>
-      <p>Đạo diễn, biên kịch và người yêu em nhất<b>Tấn Minh</b></p>
-      <p>Phần tiếp theo<b>Mỗi ngày, cùng em</b></p>
-    </div></div>
-  </section>
-</main>
+<div id="start">
+  <div>
+    <p class="kicker">MỘT PHIM NGẮN DÀNH TẶNG HỒNG DUYÊN</p>
+    <h1 class="big">Trái tim<br>không cần<br>lập trình</h1>
+    <button class="play" id="play" aria-label="Xem phim"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 4l14 8-14 8z"/></svg></button>
+    <p class="hint">Bật âm lượng và chạm để xem</p>
+  </div>
+</div>
 
 <script>
 {
-  /* ===== Nội dung có thể sửa ===== */
-  const STORY = {
-    s1: "Thành phố lên đèn mùa Giáng sinh. <b>Tấn Minh</b>, kỹ sư robot, dạy máy móc biết nhìn, biết nghe, biết suy nghĩ. Nhưng có một thứ anh chưa bao giờ lập trình được: trái tim của chính mình.",
-    s2: "Ở một quán cà phê nhỏ, <b>Hồng Duyên</b>, cô giáo tiếng Anh, mỗi ngày dạy học trò nói những câu thật hay. Cô biết hàng nghìn từ, nhưng vẫn đang chờ một người nói với cô ba chữ thật lòng.",
-    s3: "Rồi một ngày, hai thế giới gặp nhau. Lần đầu tiên, mọi dòng code trong đầu anh đều lỗi. Chỉ còn một kết quả duy nhất hiện ra: <b>là em</b>.",
-    s4: "Đây không phải phim. Đây là chúng mình, thật nhất. Vuốt để xem nhé."
-  };
-  const PHOTOS = [
-    { src: "photos/em.jpg", caption: "Nụ cười anh thương nhất" },
-    { src: "photos/anh.jpg", caption: "Phố lên đèn, anh lại nhớ em" },
-    { src: "", caption: "Cảnh tiếp theo: hai ta" }
-  ];
-  const ME = "photos/anh.jpg", HER = "photos/em.jpg";
   const VIDEO = "ulOb9gIGGd0"; /* Westlife - My Love (Official Video) */
-
   const $ = id => document.getElementById(id);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const NS = 'http://www.w3.org/2000/svg';
-  const heart = c => `<svg viewBox="0 0 32 29" width="100%" height="100%"><use href="#hp" fill="${c}"/></svg>`;
-  const pick = a => a[Math.random() * a.length | 0];
-  const COLS = ['#ff8fab','#ffb3c6','#ff4d79','#ffd6e0','#ffd27a','#fff'];
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  ['photos/anh.jpg', 'photos/em.jpg', 'photos/xemphim.jpg'].forEach(s => { new Image().src = s; });
+  const R = Math.random;
 
-  /* ===== Nhạc (YouTube) ===== */
-  let player = null, ready = false, playing = false, wantPlay = false;
-  const mbtn = $('mbtn'), mlab = $('mlab'), mini = $('mini');
-  function setUI(on) { playing = on; mbtn.classList.toggle('playing', on); mlab.textContent = on ? 'Đang phát: My Love' : 'Nhạc: My Love'; }
-  function fallback() { $('mfall').style.display = 'block'; mini.classList.remove('on'); }
+  /* ===== Nhạc ===== */
+  let player = null, ready = false, playing = false, want = false;
+  const mbtn = $('mbtn'), mini = $('mini');
+  const setUI = v => { playing = v; mbtn.classList.toggle('playing', v); $('mlab').textContent = v ? 'Đang phát · My Love' : 'My Love'; };
+  const fallback = () => { $('mfall').style.display = 'block'; mini.classList.remove('on'); };
   window.onYouTubeIframeAPIReady = () => {
     player = new YT.Player('yt', {
-      videoId: VIDEO, width: 160, height: 90,
-      playerVars: { playsinline: 1, controls: 1, rel: 0, loop: 1, playlist: VIDEO, modestbranding: 1 },
-      events: {
-        onReady: () => { ready = true; if (wantPlay) startMusic(); },
-        onStateChange: e => setUI(e.data === 1),
-        onError: fallback
-      }
+      videoId: VIDEO, width: 144, height: 81,
+      playerVars: { playsinline: 1, controls: 1, rel: 0, loop: 1, playlist: VIDEO },
+      events: { onReady: () => { ready = true; if (want) music(); }, onStateChange: e => setUI(e.data === 1), onError: fallback }
     });
   };
-  const tag = document.createElement('script');
-  tag.src = 'https://www.youtube.com/iframe_api';
-  tag.onerror = fallback;
-  document.head.appendChild(tag);
-  function startMusic() {
-    wantPlay = true; mini.classList.add('on');
-    if (ready) { try { player.setVolume(70); player.playVideo(); } catch (e) { fallback(); } }
-  }
-  mbtn.addEventListener('click', () => {
-    if (playing && ready) { player.pauseVideo(); mini.classList.remove('on'); }
-    else startMusic();
-  });
+  const tag = document.createElement('script'); tag.src = 'https://www.youtube.com/iframe_api'; tag.onerror = fallback; document.head.appendChild(tag);
+  function music() { want = true; mini.classList.add('on'); if (ready) { try { player.setVolume(75); player.playVideo(); } catch (e) { fallback(); } } }
+  mbtn.addEventListener('click', () => { if (playing && ready) { player.pauseVideo(); mini.classList.remove('on'); } else music(); });
 
-  /* ===== Cảnh vật ===== */
-  function lights(g, y0, sag) {
-    let h = `<path d="M-10 ${y0}Q180 ${y0 + sag} 370 ${y0}" fill="none" stroke="#0008" stroke-width="1.2"/>`;
-    for (let i = 0; i <= 18; i++) {
-      const t = i / 18, x = -10 + 380 * t, y = (1 - t) ** 2 * y0 + 2 * (1 - t) * t * (y0 + sag) + t * t * y0;
-      h += `<circle class="tw" cx="${x.toFixed(1)}" cy="${(y + 4).toFixed(1)}" r="3.2" fill="${pick(['#ffd27a','#ff8fab','#fff3c9','#9fe8ff'])}" style="animation-delay:${(Math.random() * 1.8).toFixed(2)}s"/>`;
+  /* ===== Hiệu ứng canvas: bokeh, trái tim ánh sáng, pháo hoa ===== */
+  const cv = $('fx'), ctx = cv.getContext('2d');
+  let W, H;
+  function size() { const D = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * D; cv.height = H * D; ctx.setTransform(D, 0, 0, D, 0, 0); }
+  size(); addEventListener('resize', size);
+  const bokeh = Array.from({ length: 34 }, () => ({ x: R(), y: R(), r: 8 + R() * 38, s: .02 + R() * .05, h: R() < .6 ? 38 : 340, a: .05 + R() * .16, p: R() * 6 }));
+  const dots = Array.from({ length: 520 }, () => ({ t: R() * Math.PI * 2, k: Math.sqrt(R()), x: R() * innerWidth, y: R() * innerHeight, vx: 0, vy: 0, z: .6 + R() * .8, tw: R() * 6 }));
+  let heartAmt = 0, heartTarget = 0, bokehAmt = 1;
+  const sparks = [];
+  const hx = t => 16 * Math.sin(t) ** 3;
+  const hy = t => -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+  function firework(x, y) {
+    const hue = [340, 38, 20, 300][R() * 4 | 0];
+    for (let i = 0; i < 70; i++) { const a = i / 70 * Math.PI * 2, v = 1.5 + R() * 3.2; sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 1, h: hue + R() * 20 }); }
+  }
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(50, now - last) / 16.7; last = now;
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'lighter';
+    if (bokehAmt > .01) for (const b of bokeh) {
+      if (!reduce) { b.y -= b.s * dt / 60; if (b.y < -.1) { b.y = 1.1; b.x = R(); } }
+      const x = b.x * W + Math.sin(now / 3000 + b.p) * 20, y = b.y * H;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, b.r);
+      g.addColorStop(0, `hsla(${b.h},90%,70%,${b.a * bokehAmt})`); g.addColorStop(.7, `hsla(${b.h},90%,65%,${b.a * .5 * bokehAmt})`); g.addColorStop(1, 'transparent');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, b.r, 0, 7); ctx.fill();
     }
-    g.innerHTML = h;
-  }
-  lights($('lights1'), 96, 50); lights($('lights3'), 120, 60);
-  $('snow').innerHTML = Array.from({ length: 40 }, () => `<circle class="snow" cx="${(Math.random() * 360).toFixed(0)}" cy="0" r="${(1 + Math.random() * 2).toFixed(1)}" opacity="${(.4 + Math.random() * .5).toFixed(2)}" style="animation-duration:${(5 + Math.random() * 6).toFixed(1)}s;animation-delay:${(-Math.random() * 10).toFixed(1)}s"/>`).join('');
-
-  /* ===== Album ===== */
-  const album = $('album'), dots = $('dots');
-  album.innerHTML = PHOTOS.map((p, i) => `<figure class="pol" style="--r:${[-4,3,-2][i % 3]}deg"><div class="ph">${heart('#fff')}</div><figcaption></figcaption></figure>`).join('');
-  dots.innerHTML = PHOTOS.map(() => '<i></i>').join('');
-  const pols = [...album.children];
-  pols.forEach((f, i) => {
-    f.querySelector('figcaption').textContent = PHOTOS[i].caption;
-    if (PHOTOS[i].src) { const im = new Image(); im.alt = PHOTOS[i].caption; im.onload = () => { const ph = f.querySelector('.ph'); ph.innerHTML = ''; ph.appendChild(im); }; im.src = PHOTOS[i].src; }
-  });
-  let cur = 0;
-  function goPhoto(i) { cur = Math.max(0, Math.min(pols.length - 1, i)); pols[cur].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); }
-  const io = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) { cur = pols.indexOf(e.target); pols.forEach((p, j) => p.classList.toggle('c', j === cur)); [...dots.children].forEach((d, j) => d.classList.toggle('on', j === cur)); }
-  }), { root: album, threshold: .6 });
-  pols.forEach(p => io.observe(p));
-  addEventListener('keydown', e => { if (!$('s4').classList.contains('on')) return; if (e.key === 'ArrowLeft') goPhoto(cur - 1); if (e.key === 'ArrowRight') goPhoto(cur + 1); });
-
-  /* ===== Chuyển cảnh ===== */
-  const order = ['s0', 's1', 's2', 's3', 's4', 's5', 's6'];
-  let timer;
-  function show(id) {
-    clearTimeout(timer);
-    document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === id));
-    const sec = $(id), p = sec.querySelector('.nar p:not(.tease)'), go = sec.querySelector('.go');
-    if (id === 's4') setTimeout(() => goPhoto(0), 60);
-    if (!STORY[id] || !p) return;
-    const html = STORY[id], plain = html.replace(/<[^>]+>/g, '');
-    const done = () => { clearTimeout(timer); p.innerHTML = html; p.classList.remove('cur'); go.classList.add('show'); };
-    go.classList.remove('show');
-    p.onclick = done;
-    if (reduce) return done();
-    p.textContent = ''; p.classList.add('cur');
-    let i = 0;
-    const step = () => { i++; p.textContent = plain.slice(0, i); if (i < plain.length) timer = setTimeout(step, /[,.:…]/.test(plain[i - 1]) ? 280 : 42); else done(); };
-    timer = setTimeout(step, id === 's4' ? 600 : 1800);
-  }
-  document.querySelectorAll('.go').forEach(b => b.addEventListener('click', () => show(order[order.indexOf(b.closest('section').id) + 1])));
-
-  $('play').addEventListener('click', () => {
-    startMusic();
-    if (reduce) return show('s1');
-    $('title').style.display = 'none';
-    const L = $('leader'); L.style.display = 'grid';
-    let n = 3, t0 = performance.now();
-    const tick = now => {
-      const e = (now - t0) / 700;
-      if (e >= 1) { n--; t0 = now; if (n === 0) return show('s1'); L.textContent = n; }
-      L.style.setProperty('--p', (Math.min(e, 1) * 100) + '%');
-      requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  });
-
-  /* ===== Hiệu ứng ===== */
-  function burst(x, y, n) {
-    if (reduce) return;
-    for (let i = 0; i < n; i++) {
-      const b = document.createElement('div'), a = Math.random() * Math.PI * 2, d = 80 + Math.random() * 220, s = 14 + Math.random() * 22;
-      b.className = 'burst'; b.innerHTML = heart(pick(COLS));
-      b.style.cssText = `left:${x - s / 2}px;top:${y - s / 2}px;width:${s}px;height:${s}px;--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d}px;--r:${Math.random() * 360}deg`;
-      document.body.appendChild(b); setTimeout(() => b.remove(), 1700);
-    }
-  }
-  function confetti(n) {
-    if (reduce) return;
-    for (let i = 0; i < n; i++) {
-      const c = document.createElement('div'); c.className = 'conf';
-      c.style.cssText = `left:${Math.random() * 100}vw;background:${pick(COLS)};animation-duration:${2.5 + Math.random() * 2.5}s;animation-delay:${Math.random() * 1.5}s;border-radius:${Math.random() < .5 ? '50%' : '2px'}`;
-      document.body.appendChild(c); setTimeout(() => c.remove(), 7000);
-    }
-  }
-  function fireworks() {
-    if (reduce) return;
-    const g = $('fw');
-    const one = () => {
-      const cx = 40 + Math.random() * 280, cy = 40 + Math.random() * 130, col = pick(COLS);
-      for (let i = 0; i < 14; i++) {
-        const a = i / 14 * Math.PI * 2, l = document.createElementNS(NS, 'line');
-        l.setAttribute('x1', cx); l.setAttribute('y1', cy); l.setAttribute('x2', cx + Math.cos(a) * 30); l.setAttribute('y2', cy + Math.sin(a) * 30);
-        l.setAttribute('stroke', col); l.setAttribute('stroke-width', '2'); l.setAttribute('stroke-linecap', 'round');
-        l.style.transformOrigin = `${cx}px ${cy}px`; l.style.opacity = 0;
-        g.appendChild(l);
-        l.animate([{ opacity: 1, transform: 'scale(.2)' }, { opacity: 0, transform: 'scale(1.2)' }], { duration: 1400, easing: 'ease-out' });
-        setTimeout(() => l.remove(), 1500);
+    heartAmt += (heartTarget - heartAmt) * .02 * dt;
+    if (heartAmt > .005) {
+      const sc = Math.min(W, H * .8) / 40, cx = W / 2, cy = H * .36, beat = 1 + Math.max(0, Math.sin(now / 260)) ** 8 * .06;
+      for (const d of dots) {
+        if (heartTarget) { const tx = cx + hx(d.t) * d.k * sc * beat, ty = cy + hy(d.t) * d.k * sc * beat; d.vx += (tx - d.x) * .004 * dt; d.vy += (ty - d.y) * .004 * dt; }
+        d.vx *= .92; d.vy *= .92; d.x += d.vx * dt; d.y += d.vy * dt;
+        const a = heartAmt * (.45 + .55 * Math.sin(now / 400 + d.tw) ** 2) * (d.k < .85 ? .55 : 1);
+        ctx.fillStyle = `hsla(${345 + d.k * 25},100%,${62 + d.k * 18}%,${a})`;
+        ctx.beginPath(); ctx.arc(d.x, d.y, 1.3 * d.z, 0, 7); ctx.fill();
       }
-    };
-    one(); setInterval(one, 900);
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, sc * 18); g.addColorStop(0, `rgba(255,77,121,${.3 * heartAmt})`); g.addColorStop(1, 'transparent');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    }
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const s = sparks[i]; s.vy += .04 * dt; s.vx *= .985; s.vy *= .985; s.x += s.vx * dt; s.y += s.vy * dt; s.l -= .011 * dt;
+      if (s.l <= 0) { sparks.splice(i, 1); continue; }
+      ctx.fillStyle = `hsla(${s.h},100%,70%,${s.l})`; ctx.beginPath(); ctx.arc(s.x, s.y, 1.8, 0, 7); ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    requestAnimationFrame(frame);
   }
+  requestAnimationFrame(frame);
 
-  /* ===== Nút Không chạy trốn ===== */
+  /* ===== Dòng thời gian của phim ===== */
+  const on = (id, v = true) => $(id).classList.toggle('on', v);
+  const subEl = $('subTxt');
+  let gen = 0;
+  async function say(html, ms) { subEl.innerHTML = html; subEl.classList.add('on'); await sleep(ms); subEl.classList.remove('on'); await sleep(900); }
+  async function typeCode() {
+    const pre = $('codeTxt');
+    const L = ['<span class="k">while</span> (true) {', '  robot.learn();', '  robot.think();', '  heart.compile();', '  <span class="e">// Lỗi: thiếu một người</span>', '}'];
+    pre.innerHTML = '';
+    for (const l of L) { pre.innerHTML += l + '\n'; await sleep(reduce ? 0 : 420); }
+  }
+  async function board() {
+    const ps = $('board').querySelectorAll('p');
+    ps.forEach(p => p.classList.remove('on'));
+    for (const p of ps) { p.classList.add('on'); await sleep(1100); }
+  }
+  const TOTAL = 85000;
+  let tStart = 0;
+  function progress(g) { if (g !== gen) return; $('prog').style.width = Math.min(100, (performance.now() - tStart) / TOTAL * 100) + '%'; setTimeout(() => progress(g), 500); }
+
+  async function film() {
+    const g = ++gen, alive = () => g === gen;
+    tStart = performance.now(); progress(g);
+    on('title'); await sleep(5200); on('title', false); await sleep(1400); if (!alive()) return;
+
+    on('shotA'); bokehAmt = .7; await sleep(1800);
+    on('nameA'); await sleep(3200); on('nameA', false); await sleep(800); if (!alive()) return;
+    await say('Mùa Giáng sinh. Thành phố lên đèn.', 3000); if (!alive()) return;
+    await say('Anh dạy máy móc biết <b>nhìn</b>, biết <b>nghe</b>, biết <b>suy nghĩ</b>…', 3400); if (!alive()) return;
+    await say('…nhưng chưa bao giờ lập trình được trái tim của chính mình.', 3600); if (!alive()) return;
+
+    on('code'); await sleep(900); on('shotA', false); bokehAmt = .3;
+    await typeCode(); await sleep(1800); if (!alive()) return;
+
+    on('classe'); bokehAmt = .15; await sleep(900); on('code', false);
+    await sleep(600); await board(); if (!alive()) return;
+    await say('Rồi một ngày, ở một lớp học tiếng Pháp…', 3200); if (!alive()) return;
+
+    on('shotB'); bokehAmt = .8; await sleep(1400); on('classe', false); await sleep(400);
+    on('nameB'); await sleep(3200); on('nameB', false); await sleep(800); if (!alive()) return;
+    await say('…anh gặp một cô giáo tiếng Anh đang học thêm một ngôn ngữ mới.', 3800); if (!alive()) return;
+    await say('Em học chữ <i>amour</i>. Còn anh học được cách nhớ một người.', 3800); if (!alive()) return;
+
+    on('movie'); bokehAmt = .9; await sleep(1600); on('shotB', false); if (!alive()) return;
+    await say('Những đêm xa nhau, mình vẫn hẹn nhau xem phim qua màn hình.', 3800); if (!alive()) return;
+    await say('Hai màn hình, một bộ phim, và tiếng em cười là đoạn anh thích nhất.', 4000); if (!alive()) return;
+
+    on('split'); await sleep(2000); on('movie', false); await sleep(1000);
+    await say('Hai thế giới, một lớp học, một lời <i>« Bonjour »</i>.', 3400); if (!alive()) return;
+    await say('Mọi dòng code đều lỗi. Chỉ còn một kết quả duy nhất: <b>là em</b>.', 3800); if (!alive()) return;
+    toAsk();
+  }
+  function toAsk() {
+    gen++; $('prog').style.width = '100%'; $('skip').style.display = 'none';
+    ['title', 'nameA', 'nameB', 'shotA', 'code', 'classe', 'shotB', 'movie'].forEach(id => on(id, false));
+    subEl.classList.remove('on');
+    on('split', false);
+    heartTarget = 1; bokehAmt = .5;
+    setTimeout(() => on('ask'), 1800);
+  }
+  $('skip').addEventListener('click', toAsk);
+  $('play').addEventListener('click', () => {
+    music(); $('start').classList.add('off'); setTimeout(() => $('start').remove(), 1300);
+    $('skip').style.display = 'block';
+    film();
+  });
+
+  /* ===== Nút Không chạy trốn, nút Đồng ý to dần ===== */
   const no = $('no'), yes = $('yes'), tease = $('tease');
-  const teases = ['Em chắc chưa?', 'Robot nói nút này hỏng rồi', 'Nghĩ lại đi mà…', 'Anh buồn đó nha', 'Wrong answer, cô giáo ơi!', 'Không bắt được đâu'];
+  const teases = ['Em chắc chưa?', 'Nút này bị lỗi rồi em ơi', 'Nghĩ lại đi mà…', 'Anh buồn đó nha', 'Non non, mauvaise réponse !', 'Không bắt được đâu'];
   let tries = 0, grow = 1;
   function flee(e) {
-    if (e) e.preventDefault();
-    tries++;
+    if (e) e.preventDefault(); tries++;
     no.classList.add('run');
-    no.style.left = (12 + Math.random() * (innerWidth - no.offsetWidth - 24)) + 'px';
-    no.style.top = (60 + Math.random() * (innerHeight - no.offsetHeight - 120)) + 'px';
+    no.style.left = (12 + R() * (innerWidth - no.offsetWidth - 24)) + 'px';
+    no.style.top = (70 + R() * (innerHeight - no.offsetHeight - 140)) + 'px';
     tease.textContent = teases[(tries - 1) % teases.length];
-    grow = Math.min(grow + .12, 1.7); yes.style.transform = `scale(${grow})`;
+    grow = Math.min(grow + .12, 1.8); yes.style.transform = `scale(${grow})`;
   }
   no.addEventListener('mouseenter', flee);
   no.addEventListener('touchstart', flee, { passive: false });
   no.addEventListener('click', flee);
 
-  /* ===== Kết phim ===== */
-  const couple = $('couple');
-  couple.innerHTML = `<div class="c"></div><div class="m">${heart('#ff4d79')}</div><div class="c"></div>`;
-  [ME, HER].forEach((s, i) => { const im = new Image(); im.alt = ''; im.onload = () => couple.querySelectorAll('.c')[i].appendChild(im); im.src = s; });
-  yes.addEventListener('click', e => {
-    burst(e.clientX || innerWidth / 2, e.clientY || innerHeight / 2, 40);
-    setTimeout(() => burst(innerWidth * .25, innerHeight * .3, 26), 300);
-    setTimeout(() => burst(innerWidth * .75, innerHeight * .35, 26), 600);
-    confetti(100);
-    no.style.display = 'none';
+  /* ===== Đồng ý ===== */
+  yes.addEventListener('click', () => {
+    no.style.display = 'none'; on('ask', false);
+    for (const d of dots) { const a = R() * 7, v = 4 + R() * 9; d.vx = Math.cos(a) * v; d.vy = Math.sin(a) * v; }
+    heartTarget = 0; bokehAmt = 1;
+    firework(W / 2, H * .36);
+    let n = 0; const fw = setInterval(() => { firework(W * (.15 + R() * .7), H * (.12 + R() * .35)); if (++n > 40) clearInterval(fw); }, 650);
     const d = new Date();
     $('day').textContent = `Ngày chúng mình bắt đầu: ${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
-    setTimeout(() => { show('s6'); fireworks(); }, 900);
+    setTimeout(() => on('end'), 1200);
   });
 }
 </script>
