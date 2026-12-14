@@ -38,10 +38,11 @@ html,body{width:100%;height:100%;overflow:hidden}main{width:100%;height:100%;max
 
 /* Use the couple's photo instead of black letterboxing, without cropping the movie. */
 #opening,#opening:fullscreen,.film{background:#e2d7df url('assets/film-background.jpg') center center / cover no-repeat}.film video{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:100%;height:auto;max-height:100%;aspect-ratio:16/9;object-fit:contain;background:transparent}@media(min-aspect-ratio:16/9){.film video{width:auto;height:100%;max-width:100%}}#start{background:linear-gradient(180deg,#30102255,#301022b0),url('assets/film-background.jpg') center / cover no-repeat,#41132b}
+#heartNames{position:fixed;z-index:11;left:0;right:0;top:var(--heart-name-y,57%);display:flex;justify-content:center;align-items:center;gap:clamp(7px,2vw,16px);color:#fff1f6;font:italic 600 clamp(21px,5vw,39px)/1.2 Georgia,serif;text-shadow:0 2px 15px #ff589c99;pointer-events:none;animation:fade 1.2s ease both}#heartNames .redHeart{display:inline-block;color:#ff1744;font:normal 1.18em/1 Georgia,serif;text-shadow:0 0 16px #ff174477;transform:scale(var(--name-beat,1));transform-origin:center}#heartNames[hidden]{display:none!important}@media(max-height:500px){#heartNames{font-size:clamp(17px,3.8vh,25px)}}
 </style></head>
 <body><main><header><strong>M &amp; D.</strong><span>Un petit film pour toi</span></header>
 <section id="opening"><div class="film" id="film" hidden><video id="movie" muted playsinline preload="metadata" poster="assets/poster.jpg" aria-label="Câu chuyện Minh và Hồng Duyên"><source src="assets/first-date.mp4" type="video/mp4">Trình duyệt của bạn không hỗ trợ phát video.</video></div><div id="start"><div><p class="eyebrow">Dành riêng cho Hồng Duyên · 18.12.2026</p><h1>Trái tim<br>không cần<br>lập trình</h1><button class="play" id="play" aria-label="Bắt đầu"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg></button><p class="hint">Bật âm lượng và chạm để bắt đầu</p></div></div><div class="under" id="filmActions" hidden><button class="secondary" id="skip">Tiếp tục →</button></div><p id="fallback" hidden class="caption">Không thể tải video. <a style="color:inherit" href="legacy.html">Xem phiên bản trước</a>.</p><p class="caption" id="status" role="status" hidden></p></section>
-<footer><span>Made with care · M &amp; D</span><span>Pour toi.</span></footer></main><audio id="loveSong" preload="auto" src="assets/my-love.mp3" loop></audio><canvas id="fx" hidden></canvas><section id="ask">
+<footer><span>Made with care · M &amp; D</span><span>Pour toi.</span></footer></main><audio id="loveSong" preload="auto" src="assets/my-love.mp3" loop></audio><canvas id="fx" hidden></canvas><div id="heartNames" hidden aria-label="Tấn Minh yêu Hồng Duyên"><span>Tấn Minh</span><span class="redHeart" aria-hidden="true">♥</span><span>Hồng Duyên</span></div><section id="ask">
   <p class="name">Hồng Duyên,<br>em làm người yêu anh nhé?</p>
   <p class="fr">Veux-tu sortir avec moi ?</p>
   <div class="row"><button class="btn yes" id="yes">Dạ ❤️</button><button class="btn no" id="no">Không</button></div>
@@ -105,7 +106,10 @@ const movie=$('movie'),cover=$('start'),opening=$('opening'),status=$('status');
       const elapsed=reduce?4000:Math.max(0,now-heartStart), gather=3200;
       const phase=((Math.max(0,elapsed-gather))%900)/900;
       const beat=1+(reduce||elapsed<gather?0:.18*Math.exp(-(((phase-.13)/.07)**2))+.11*Math.exp(-(((phase-.35)/.09)**2))-.035*Math.exp(-(((phase-.52)/.13)**2)));
-      const sc=Math.min(W*.78,H*.43,570)/32,cx=W/2,cy=H*.34,scale=sc*beat;
+      const sc=Math.min(W*.78,H*.35,570)/32,cx=W/2,cy=H*.30,scale=sc*beat;
+      const names=$('heartNames');
+      if(!names.hidden){names.style.setProperty('--heart-name-y',Math.round(cy+17*sc*1.18+Math.max(10,H*.017))+'px');names.style.setProperty('--name-beat',String(1+(beat-1)*1.6))}
+      const pulseActive=!reduce&&elapsed>=gather&&heartTarget;
       ctx.save();
       const glow=ctx.createRadialGradient(cx,cy,0,cx,cy,sc*24);
       glow.addColorStop(0,'rgba(255,60,137,'+(.16*heartAmt*beat)+')');glow.addColorStop(1,'transparent');
@@ -115,16 +119,23 @@ const movie=$('movie'),cover=$('start'),opening=$('opening'),status=$('status');
       const size=Math.max(2.1,sc*.42);
       for(const d of dots){
         let q=reduce?1:Math.max(0,Math.min(1,(elapsed-d.delay)/(gather-d.delay)));
-        const ease=q*q*(3-2*q),tx=cx+hx(d.t)*d.k*scale,ty=cy+hy(d.t)*d.k*scale;
+        const ease=q*q*(3-2*q);
+        // A tiny outward travelling pulse makes each individual heart come alive.
+        const localPhase=(phase+1-d.k*.075)%1;
+        const pulse=pulseActive?Math.exp(-(((localPhase-.13)/.075)**2))+.65*Math.exp(-(((localPhase-.35)/.09)**2)):0;
+        const ripple=pulseActive?sc*.28*pulse:0;
+        const tx=cx+hx(d.t)*d.k*scale+Math.sin(d.t)*ripple,ty=cy+hy(d.t)*d.k*scale-Math.cos(d.t)*ripple;
         if(heartTarget){
           const arc=Math.sin(Math.PI*q)*sc*9;
           d.x=d.sx+(tx-d.sx)*ease+Math.cos(d.t+d.spin*q*3)*arc;
           d.y=d.sy+(ty-d.sy)*ease+Math.sin(d.t+d.spin*q*3)*arc;
         }else if(!reduce){d.vx*=.985;d.vy*=.985;d.x+=d.vx*dt;d.y+=d.vy*dt}
         const tw=reduce?1:.72+.28*Math.sin(now/470+d.tw)**2;
-        const radius=size*d.z*(.85+.15*ease)*Math.sqrt(beat);
-        ctx.save();ctx.translate(d.x,d.y);ctx.rotate(reduce?0:(1-ease)*d.spin*2+.10*Math.sin(d.tw));ctx.scale(radius,radius);
-        ctx.globalAlpha=Math.min(1,heartAmt*tw*(.45+.55*Math.min(1,q*4+.2)));ctx.fillStyle=d.color;ctx.fill(miniHeart);ctx.restore();
+        const radius=size*d.z*(.85+.15*ease)*(1+.52*pulse);
+        ctx.save();ctx.translate(d.x,d.y);ctx.rotate(reduce?0:(1-ease)*d.spin*2+.10*Math.sin(d.tw)+d.spin*.28*pulse);ctx.scale(radius*(1+.09*pulse),radius*(1-.07*pulse));
+        ctx.globalAlpha=Math.min(1,heartAmt*tw*(.45+.55*Math.min(1,q*4+.2)));ctx.fillStyle=d.color;ctx.fill(miniHeart);
+        if(pulse>.08){ctx.globalAlpha=Math.min(.85,pulse*.62);ctx.fillStyle='#ffeaf5';ctx.fill(miniHeart)}
+        ctx.restore();
       }
       ctx.restore();
     }
@@ -141,7 +152,7 @@ const movie=$('movie'),cover=$('start'),opening=$('opening'),status=$('status');
 
 bokehAmt=0;
 let revealTimer,celebrateTimer,fw,proposalActive=false;
-function endFilm(){if(proposalActive)return;proposalActive=true;movie.pause();if(document.fullscreenElement===opening)document.exitFullscreen().catch(()=>{});document.body.classList.add('proposal');$('fx').hidden=false;$('returnFilm').hidden=false;seedHearts();heartStart=performance.now();heartTarget=1;bokehAmt=.85;revealTimer=setTimeout(()=>{if(proposalActive){$('ask').classList.add('on');$('yes').focus({preventScroll:true})}},reduce?0:3400);}
+function endFilm(){if(proposalActive)return;proposalActive=true;movie.pause();if(document.fullscreenElement===opening)document.exitFullscreen().catch(()=>{});document.body.classList.add('proposal');$('fx').hidden=false;$('returnFilm').hidden=false;seedHearts();$('heartNames').hidden=true;heartStart=performance.now();heartTarget=1;bokehAmt=.85;revealTimer=setTimeout(()=>{if(proposalActive){$('heartNames').hidden=false;$('ask').classList.add('on');$('yes').focus({preventScroll:true})}},reduce?0:3400);}
 function unavailable(){if(!cover.hidden)return;$('fallback').hidden=false;$('filmActions').hidden=false;}
 $('play').addEventListener('click',()=>{cover.hidden=true;$('film').hidden=false;$('filmActions').hidden=false;movie.controls=false;movie.muted=true;movie.defaultMuted=true;movie.volume=0;customMusic=false;song.currentTime=0;song.volume=.85;const musicStart=song.play();musicStart.then(()=>{customMusic=true;if(!cover.hidden)song.pause()}).catch(()=>{customMusic=false;status.hidden=false;status.textContent='Chạm để bật nhạc My Love';$('musicRetry').hidden=false});const playing=movie.play();if(opening.requestFullscreen){try{opening.requestFullscreen().catch(()=>{})}catch(e){}}playing.catch(()=>{movie.controls=true;unavailable()})});
 movie.addEventListener('volumechange',()=>{if(!movie.muted)movie.muted=true});movie.addEventListener('ended',endFilm);movie.addEventListener('error',unavailable);movie.querySelector('source').addEventListener('error',unavailable);$('skip').addEventListener('click',endFilm);
@@ -152,6 +163,6 @@ function dodge(e){if(reduce||!$('ask').classList.contains('on'))return;dodges++;
 no.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')dodge(e)});
 no.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')dodge(e)});
 no.addEventListener('click',e=>{e.preventDefault();dodge(e)});
-$('yes').addEventListener('click',()=>{$('ask').classList.remove('on');resetNo();for(const d of dots){const a=R()*7,v=4+R()*9;d.vx=Math.cos(a)*v;d.vy=Math.sin(a)*v}heartTarget=0;bokehAmt=1;if(!reduce){firework(W/2,H*.36);let n=0;fw=setInterval(()=>{firework(W*(.15+R()*.7),H*(.12+R()*.35));if(++n>20)clearInterval(fw)},650)}const d=new Date();$('day').textContent='Ngày chúng mình bắt đầu: '+d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();celebrateTimer=setTimeout(()=>{if(proposalActive)$('end').classList.add('on')},reduce?0:1200)});
-$('returnFilm').addEventListener('click',()=>{proposalActive=false;song.pause();customMusic=false;$('musicRetry').hidden=true;status.hidden=true;resetNo();clearTimeout(revealTimer);clearTimeout(celebrateTimer);clearInterval(fw);sparks.length=0;heartTarget=0;heartAmt=0;bokehAmt=0;$('ask').classList.remove('on');$('end').classList.remove('on');$('tease').textContent='';$('fx').hidden=true;$('returnFilm').hidden=true;document.body.classList.remove('proposal');try{movie.currentTime=0}catch(e){}cover.hidden=false;$('film').hidden=true;$('filmActions').hidden=true;$('fallback').hidden=true;movie.controls=false;window.scrollTo(0,0);$('play').focus()});
+$('yes').addEventListener('click',()=>{$('heartNames').hidden=true;$('ask').classList.remove('on');resetNo();for(const d of dots){const a=R()*7,v=4+R()*9;d.vx=Math.cos(a)*v;d.vy=Math.sin(a)*v}heartTarget=0;bokehAmt=1;if(!reduce){firework(W/2,H*.36);let n=0;fw=setInterval(()=>{firework(W*(.15+R()*.7),H*(.12+R()*.35));if(++n>20)clearInterval(fw)},650)}const d=new Date();$('day').textContent='Ngày chúng mình bắt đầu: '+d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();celebrateTimer=setTimeout(()=>{if(proposalActive)$('end').classList.add('on')},reduce?0:1200)});
+$('returnFilm').addEventListener('click',()=>{proposalActive=false;$('heartNames').hidden=true;song.pause();customMusic=false;$('musicRetry').hidden=true;status.hidden=true;resetNo();clearTimeout(revealTimer);clearTimeout(celebrateTimer);clearInterval(fw);sparks.length=0;heartTarget=0;heartAmt=0;bokehAmt=0;$('ask').classList.remove('on');$('end').classList.remove('on');$('tease').textContent='';$('fx').hidden=true;$('returnFilm').hidden=true;document.body.classList.remove('proposal');try{movie.currentTime=0}catch(e){}cover.hidden=false;$('film').hidden=true;$('filmActions').hidden=true;$('fallback').hidden=true;movie.controls=false;window.scrollTo(0,0);$('play').focus()});
 </script></body></html>
