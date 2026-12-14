@@ -117,14 +117,20 @@ const movie=$('movie'),cover=$('start'),opening=$('opening'),status=$('status');
       // The visible large heart is formed exclusively by miniature heart shapes.
       ctx.globalCompositeOperation='source-over';
       const size=Math.max(2.1,sc*.42);
+      // Clip only after gathering: every moving miniature stays inside the beating silhouette.
+      if(heartTarget&&elapsed>=gather){ctx.beginPath();for(let i=0;i<=240;i++){const t=i*Math.PI*2/240,x=cx+hx(t)*scale,y=cy+hy(t)*scale;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.closePath();ctx.clip();}
       for(const d of dots){
         let q=reduce?1:Math.max(0,Math.min(1,(elapsed-d.delay)/(gather-d.delay)));
         const ease=q*q*(3-2*q);
         // A tiny outward travelling pulse makes each individual heart come alive.
         const localPhase=(phase+1-d.k*.075)%1;
         const pulse=pulseActive?Math.exp(-(((localPhase-.13)/.075)**2))+.65*Math.exp(-(((localPhase-.35)/.09)**2)):0;
-        const ripple=pulseActive?sc*.28*pulse:0;
-        const tx=cx+hx(d.t)*d.k*scale+Math.sin(d.t)*ripple,ty=cy+hy(d.t)*d.k*scale-Math.cos(d.t)*ripple;
+        // Continuous circulation in heart coordinates, with a stable moving outer rim.
+        const drift=pulseActive?Math.min(1,(elapsed-gather)/800):0;
+        const edge=d.k>.92;
+        const theta=d.t+drift*((edge?.10:.30)*Math.sin(elapsed*.00085+d.tw)+(edge?.035:.18)*Math.sin(elapsed*.0014+d.t));
+        const radial=Math.max(.035,Math.min(edge?.97:.91,d.k+drift*(edge?.015:.085)*Math.sin(elapsed*.0017+d.tw)+drift*(edge?.006:.025)*pulse));
+        const tx=cx+hx(theta)*radial*scale,ty=cy+hy(theta)*radial*scale;
         if(heartTarget){
           const arc=Math.sin(Math.PI*q)*sc*9;
           d.x=d.sx+(tx-d.sx)*ease+Math.cos(d.t+d.spin*q*3)*arc;
